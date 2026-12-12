@@ -10,6 +10,7 @@ package org.lunaris.dolby.ui.components
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -137,102 +138,27 @@ fun DolbyLogo(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun oneUiSwitchColors(): SwitchColors = SwitchDefaults.colors(
+    checkedThumbColor = Color.White,
+    checkedTrackColor = MaterialTheme.colorScheme.primary,
+    checkedBorderColor = Color.Transparent,
+    uncheckedThumbColor = Color.White,
+    uncheckedTrackColor = MaterialTheme.colorScheme.outlineVariant,
+    uncheckedBorderColor = Color.Transparent,
+)
+
 @Composable
 fun DolbyMainCard(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = rememberHapticFeedback()
-    val scope = rememberCoroutineScope()
-    
-    val containerColor by animateColorAsState(
-        if (enabled) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerLow,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "dolby_power_container",
+    DolbyHeroBanner(
+        enabled = enabled,
+        onEnabledChange = onEnabledChange,
+        modifier = modifier,
     )
-    val contentColor = if (enabled) MaterialTheme.colorScheme.onPrimaryContainer
-        else MaterialTheme.colorScheme.onSurface
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = containerColor,
-        contentColor = contentColor,
-    ) {
-        Column(
-            modifier = Modifier
-                .toggleable(
-                    value = enabled,
-                    role = Role.Switch,
-                    onValueChange = {
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                        }
-                        onEnabledChange(it)
-                    },
-                )
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = if (enabled) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.size(72.dp),
-                ) {
-                    DolbyLogo(
-                        modifier = Modifier.padding(16.dp),
-                        leftColor = if (enabled) MaterialTheme.colorScheme.onPrimary else contentColor,
-                        rightColor = if (enabled) MaterialTheme.colorScheme.onPrimary else contentColor,
-                    )
-                }
-                AnimatedWaveformBanner(
-                    modifier = Modifier.weight(1f).height(64.dp),
-                    barColor = if (enabled) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                    accentColor = if (enabled) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                    barCount = 28,
-                    animated = enabled,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(R.string.dolby_enable),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                    )
-                    Text(
-                        text = stringResource(if (enabled) R.string.dolby_on else R.string.dolby_off),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
-                    )
-                }
-                Switch(
-                    checked = enabled,
-                    onCheckedChange = null,
-                    thumbContent = {
-                        Icon(
-                            if (enabled) Icons.Rounded.Check else Icons.Rounded.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    },
-                )
-            }
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -256,50 +182,38 @@ fun ModernSettingsCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-                
-                Spacer(modifier = Modifier.width(12.dp))
-                
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-            }
-            
-            content()
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { heading() }
+            )
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                content = content
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ModernSettingSwitch(
     title: String,
@@ -311,101 +225,59 @@ fun ModernSettingSwitch(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
-    val containerColor by animateColorAsState(
-        targetValue = if (checked)
-            MaterialTheme.colorScheme.secondaryContainer
-        else
-            MaterialTheme.colorScheme.surfaceContainerHigh,
+    val iconTint by animateColorAsState(
+        targetValue = if (checked) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "switch_row_container"
+        label = "switch_row_icon"
     )
-    val titleColor = if (checked)
-        MaterialTheme.colorScheme.onSecondaryContainer
-    else
-        MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (checked)
-        MaterialTheme.colorScheme.onSecondaryContainer
-    else
-        MaterialTheme.colorScheme.onSurfaceVariant
 
-    Surface(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large),
-        color = containerColor
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = checked,
-                    role = Role.Switch,
-                    onValueChange = {
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                        }
-                        onCheckedChange(it)
-                    },
-                )
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                icon?.let {
-                    Icon(
-                        imageVector = it,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = titleColor
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = titleColor
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor
-                    )
-                }
-            }
-            
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                thumbContent = {
-                    Crossfade(
-                        targetState = checked,
-                        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                        label = "switch_icon"
-                    ) { isChecked ->
-                        if (isChecked) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+            .clip(MaterialTheme.shapes.medium)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
                     }
-                }
+                    onCheckedChange(it)
+                },
+            )
+            .padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        icon?.let {
+            Icon(
+                imageVector = it,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = iconTint
             )
         }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = oneUiSwitchColors()
+        )
     }
 }
 
@@ -431,7 +303,7 @@ fun ModernSettingSlider(
 
     val displayValue = sliderValue.toInt()
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -439,26 +311,17 @@ fun ModernSettingSlider(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMediumEmphasized,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
-            
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = valueLabel(displayValue),
-                    style = MaterialTheme.typography.labelLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-            }
+            Text(
+                text = valueLabel(displayValue),
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
-        
-        Spacer(modifier = Modifier.height(8.dp))
-        
+
         Slider(
             value = sliderValue,
             onValueChange = { newValue ->
@@ -480,9 +343,9 @@ fun ModernSettingSlider(
             colors = SliderDefaults.colors(
                 thumbColor = MaterialTheme.colorScheme.primary,
                 activeTrackColor = MaterialTheme.colorScheme.primary,
-                activeTickColor = MaterialTheme.colorScheme.onPrimary,
-                inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
-                inactiveTickColor = MaterialTheme.colorScheme.onSecondaryContainer
+                activeTickColor = Color.Transparent,
+                inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
+                inactiveTickColor = Color.Transparent
             )
         )
     }
@@ -506,82 +369,81 @@ fun ModernSettingSelector(
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    Icon(
-                        imageVector = it,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            icon?.let {
+                Icon(
+                    imageVector = it,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.width(8.dp))
             }
-            Box {
-                Surface(
-                    onClick = { 
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
-                        }
-                        expanded = true 
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLargeEmphasized,
-                            modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Box {
+            Surface(
+                onClick = {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                     }
+                    expanded = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    entryList.forEachIndexed { index, entry ->
-                        val value = valueList.getOrNull(index)?.toIntOrNull() ?: return@forEachIndexed
-                        DropdownMenuItem(
-                            text = { 
-                                Text(
-                                    entry,
-                                    color = if (value == currentValue) 
-                                        MaterialTheme.colorScheme.primary 
-                                    else MaterialTheme.colorScheme.onSurface
-                                )
-                            },
-                            onClick = {
-                                scope.launch {
-                                    haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                                }
-                                expanded = false
-                                onValueChange(value)
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                entryList.forEachIndexed { index, entry ->
+                    val value = valueList.getOrNull(index)?.toIntOrNull() ?: return@forEachIndexed
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                entry,
+                                color = if (value == currentValue)
+                                    MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        onClick = {
+                            scope.launch {
+                                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
                             }
-                        )
-                    }
+                            expanded = false
+                            onValueChange(value)
+                        }
+                    )
                 }
             }
         }
@@ -596,57 +458,53 @@ fun ModernIeqSelector(
 ) {
     val ieqEntries = stringArrayResource(R.array.dolby_ieq_entries)
     val ieqValues = stringArrayResource(R.array.dolby_ieq_values)
-    
+
     val ieqIcons = mapOf(
         0 to Icons.Default.PowerOff,
         1 to Icons.Default.GraphicEq,
         2 to Icons.Rounded.Balance,
         3 to Icons.Default.Whatshot
     )
-    
-    Column(modifier = modifier.fillMaxWidth().selectableGroup()) {
-        Column(
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            for (i in 0 until minOf(2, ieqEntries.size)) {
+                val value = ieqValues[i].toInt()
+                IeqTile(
+                    entry = ieqEntries[i],
+                    value = value,
+                    isSelected = currentPreset == value,
+                    icon = ieqIcons[value] ?: Icons.Default.GraphicEq,
+                    onPresetChange = onPresetChange,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        if (ieqEntries.size > 2) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                for (i in 0 until minOf(2, ieqEntries.size)) {
-                    val entry = ieqEntries[i]
+                for (i in 2 until minOf(4, ieqEntries.size)) {
                     val value = ieqValues[i].toInt()
-                    val isSelected = currentPreset == value
-                    
                     IeqTile(
-                        entry = entry,
+                        entry = ieqEntries[i],
                         value = value,
-                        isSelected = isSelected,
+                        isSelected = currentPreset == value,
                         icon = ieqIcons[value] ?: Icons.Default.GraphicEq,
                         onPresetChange = onPresetChange,
                         modifier = Modifier.weight(1f)
                     )
-                }
-            }
-            
-            if (ieqEntries.size > 2) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    for (i in 2 until minOf(4, ieqEntries.size)) {
-                        val entry = ieqEntries[i]
-                        val value = ieqValues[i].toInt()
-                        val isSelected = currentPreset == value
-                        IeqTile(
-                            entry = entry,
-                            value = value,
-                            isSelected = isSelected,
-                            icon = ieqIcons[value] ?: Icons.Default.GraphicEq,
-                            onPresetChange = onPresetChange,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
                 }
             }
         }
@@ -664,37 +522,46 @@ private fun IeqTile(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
+
+    val container by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceContainerHigh,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ieq_tile_container"
+    )
+    val content by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurface,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ieq_tile_content"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ieq_tile_border"
+    )
+
     Surface(
         selected = isSelected,
-        onClick = { 
+        onClick = {
             scope.launch {
                 haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
             }
-            onPresetChange(value) 
+            onPresetChange(value)
         },
         modifier = modifier
-            .heightIn(min = 96.dp)
-            .squishable(enabled = true, scaleDown = 0.93f),
-        color = if (isSelected)
-            MaterialTheme.colorScheme.primary
-        else
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (isSelected)
-            MaterialTheme.colorScheme.onPrimary
-        else
-            MaterialTheme.colorScheme.onSurface,
-        shape = if (isSelected)
-            MaterialTheme.shapes.extraLarge
-        else
-            MaterialTheme.shapes.large,
-        border = null
+            .heightIn(min = 92.dp)
+            .squishable(enabled = true, scaleDown = 0.95f),
+        color = container,
+        contentColor = content,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.5.dp, borderColor)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
                 imageVector = if (isSelected) Icons.Rounded.Check else icon,
@@ -705,10 +572,7 @@ private fun IeqTile(
                 text = entry,
                 style = if (isSelected) MaterialTheme.typography.titleSmallEmphasized
                     else MaterialTheme.typography.titleSmall,
-                color = if (isSelected)
-                    MaterialTheme.colorScheme.onPrimary
-                else
-                    MaterialTheme.colorScheme.onSurface
+                color = content
             )
         }
     }
@@ -725,20 +589,11 @@ fun ModernConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp)
+            )
         },
         title = {
             Text(
@@ -755,32 +610,27 @@ fun ModernConfirmDialog(
             )
         },
         confirmButton = {
-            Button(
-                onClick = onConfirm,
-                shape = MaterialTheme.shapes.large,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+            TextButton(onClick = onConfirm) {
+                Text(
+                    stringResource(android.R.string.yes),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = MaterialTheme.colorScheme.primary
                 )
-            ) {
-                Text(stringResource(android.R.string.yes))
             }
         },
         dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = MaterialTheme.shapes.large,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            TextButton(onClick = onDismiss) {
+                Text(
+                    stringResource(android.R.string.no),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            ) {
-                Text(stringResource(android.R.string.no))
             }
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        iconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        iconContentColor = MaterialTheme.colorScheme.primary,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = MaterialTheme.shapes.extraLarge
+        shape = RoundedCornerShape(28.dp)
     )
 }

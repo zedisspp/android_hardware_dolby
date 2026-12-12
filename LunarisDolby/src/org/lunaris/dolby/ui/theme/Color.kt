@@ -9,99 +9,99 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-private val Indigo10 = Color(0xFF0A0A5C)
-private val Indigo20 = Color(0xFF212490)
-private val Indigo30 = Color(0xFF3639B4)
-private val Indigo40 = Color(0xFF4B4FCF)
-private val Indigo80 = Color(0xFFC0C1FF)
-private val Indigo90 = Color(0xFFE2E0FF)
+private val Blue40 = Color(0xFF0381FE)
+private val Blue80 = Color(0xFF3E91FF)
+private val Blue90 = Color(0xFFD9EAFF)
+private val Blue10 = Color(0xFF00305E)
+private val Blue20 = Color(0xFF00264D)
+private val Blue30 = Color(0xFF123F73)
+private val Blue95 = Color(0xFFD6E7FF)
+private val BlueInverseLight = Color(0xFF7DB8FF)
 
-private val Slate10 = Color(0xFF191A2C)
-private val Slate20 = Color(0xFF2E2F42)
-private val Slate30 = Color(0xFF444559)
-private val Slate40 = Color(0xFF5C5D72)
-private val Slate80 = Color(0xFFC5C4DD)
-private val Slate90 = Color(0xFFE1E0F9)
+private val Steel40 = Color(0xFF5F6B7A)
+private val Steel80 = Color(0xFFAEB8C6)
+private val Steel90 = Color(0xFFE4E9F0)
+private val Steel10 = Color(0xFF1B2430)
+private val Steel20 = Color(0xFF1F2933)
+private val Steel30 = Color(0xFF33383F)
+private val Steel95 = Color(0xFFDDE3EA)
 
-private val Amber10 = Color(0xFF271900)
-private val Amber20 = Color(0xFF402D00)
-private val Amber30 = Color(0xFF5C4200)
-private val Amber40 = Color(0xFF7A5900)
-private val Amber80 = Color(0xFFF5BF48)
-private val Amber90 = Color(0xFFFFDF9B)
+private val Teal40 = Color(0xFF00897F)
+private val Teal80 = Color(0xFF4FD1C5)
+private val Teal90 = Color(0xFFD5F3F0)
+private val Teal10 = Color(0xFF00201D)
+private val Teal20 = Color(0xFF00332F)
+private val Teal30 = Color(0xFF124B46)
+private val Teal95 = Color(0xFFC9F5F0)
 
-private val Red10 = Color(0xFF410002)
-private val Red20 = Color(0xFF690005)
-private val Red30 = Color(0xFF93000A)
-private val Red40 = Color(0xFFBA1A1A)
-private val Red80 = Color(0xFFFFB4AB)
-private val Red90 = Color(0xFFFFDAD6)
+private val Red40 = Color(0xFFE5484D)
+private val Red80 = Color(0xFFFF6B6B)
+private val Red90 = Color(0xFFFFE3E1)
+private val Red10 = Color(0xFF4A0004)
+private val Red20 = Color(0xFF4A0004)
+private val Red30 = Color(0xFF5A1517)
+private val Red95 = Color(0xFFFFDAD8)
 
-private val NeutralWhite = Color(0xFFFFFFFF)
-private val NeutralBlack = Color(0xFF000000)
+private val White = Color(0xFFFFFFFF)
+private val Black = Color(0xFF000000)
 
-private val LightSurface = Color(0xFFFCF8FF)
-private val LightSurfaceDim = Color(0xFFDBD9E0)
-private val LightOnSurface = Color(0xFF1B1B21)
-private val LightSurfaceVariant = Color(0xFFE4E1EC)
-private val LightOnSurfaceVariant = Color(0xFF46464F)
-private val LightOutline = Color(0xFF777680)
-private val LightOutlineVariant = Color(0xFFC7C5D0)
-private val LightContainerLowest = Color(0xFFFFFFFF)
-private val LightContainerLow = Color(0xFFF6F2FA)
-private val LightContainer = Color(0xFFF0ECF4)
-private val LightContainerHigh = Color(0xFFEAE7EF)
-private val LightContainerHighest = Color(0xFFE4E1E9)
-private val LightInverseSurface = Color(0xFF303036)
-private val LightInverseOnSurface = Color(0xFFF2EFF7)
+private val LightBackground = Color(0xFFF6F6F6)
+private val LightOnSurface = Color(0xFF121212)
+private val LightSurfaceVariant = Color(0xFFE8E8EA)
+private val LightOnSurfaceVariant = Color(0xFF6B6B70)
+private val LightOutline = Color(0xFF9A9AA0)
+private val LightOutlineVariant = Color(0xFFDADADF)
+private val LightContainerHigh = Color(0xFFEEF0F3)
+private val LightContainerHighest = Color(0xFFE5E8EC)
+private val LightSurfaceDim = Color(0xFFE0E0E2)
+private val LightInverseSurface = Color(0xFF2A2A2E)
+private val LightInverseOnSurface = Color(0xFFF2F2F5)
 
-private val DarkSurface = Color(0xFF131318)
-private val DarkSurfaceBright = Color(0xFF39383F)
-private val DarkOnSurface = Color(0xFFE4E1E9)
-private val DarkSurfaceVariant = Color(0xFF46464F)
-private val DarkOnSurfaceVariant = Color(0xFFC7C5D0)
-private val DarkOutline = Color(0xFF91909A)
-private val DarkOutlineVariant = Color(0xFF46464F)
-private val DarkContainerLowest = Color(0xFF0E0E13)
-private val DarkContainerLow = Color(0xFF1B1B21)
-private val DarkContainer = Color(0xFF1F1F25)
-private val DarkContainerHigh = Color(0xFF2A292F)
-private val DarkContainerHighest = Color(0xFF35343A)
+private val DarkBackground = Color(0xFF0B0B0B)
+private val DarkOnSurface = Color(0xFFF2F2F2)
+private val DarkSurfaceVariant = Color(0xFF2C2C2E)
+private val DarkOnSurfaceVariant = Color(0xFFA8A8AE)
+private val DarkOutline = Color(0xFF7C7C82)
+private val DarkOutlineVariant = Color(0xFF3A3A3D)
+private val DarkContainerLow = Color(0xFF1E1E1F)
+private val DarkContainerHigh = Color(0xFF2A2A2C)
+private val DarkContainerHighest = Color(0xFF353538)
+private val DarkSurfaceBright = Color(0xFF3A3A3D)
 
 internal val DolbyLightColorScheme = lightColorScheme(
-    primary = Indigo40,
-    onPrimary = NeutralWhite,
-    primaryContainer = Indigo90,
-    onPrimaryContainer = Indigo10,
-    inversePrimary = Indigo80,
+    primary = Blue40,
+    onPrimary = White,
+    primaryContainer = Blue90,
+    onPrimaryContainer = Blue10,
+    inversePrimary = BlueInverseLight,
 
-    secondary = Slate40,
-    onSecondary = NeutralWhite,
-    secondaryContainer = Slate90,
-    onSecondaryContainer = Slate10,
+    secondary = Steel40,
+    onSecondary = White,
+    secondaryContainer = Steel90,
+    onSecondaryContainer = Steel10,
 
-    tertiary = Amber40,
-    onTertiary = NeutralWhite,
-    tertiaryContainer = Amber90,
-    onTertiaryContainer = Amber10,
+    tertiary = Teal40,
+    onTertiary = White,
+    tertiaryContainer = Teal90,
+    onTertiaryContainer = Teal10,
 
     error = Red40,
-    onError = NeutralWhite,
+    onError = White,
     errorContainer = Red90,
     onErrorContainer = Red10,
 
-    background = LightSurface,
+    background = LightBackground,
     onBackground = LightOnSurface,
-    surface = LightSurface,
+    surface = LightBackground,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
-    surfaceTint = Indigo40,
-    surfaceBright = LightSurface,
+    surfaceTint = Blue40,
+    surfaceBright = White,
     surfaceDim = LightSurfaceDim,
-    surfaceContainerLowest = LightContainerLowest,
-    surfaceContainerLow = LightContainerLow,
-    surfaceContainer = LightContainer,
+    surfaceContainerLowest = White,
+    surfaceContainerLow = White,
+    surfaceContainer = LightBackground,
     surfaceContainerHigh = LightContainerHigh,
     surfaceContainerHighest = LightContainerHighest,
 
@@ -109,43 +109,43 @@ internal val DolbyLightColorScheme = lightColorScheme(
     inverseOnSurface = LightInverseOnSurface,
     outline = LightOutline,
     outlineVariant = LightOutlineVariant,
-    scrim = NeutralBlack
+    scrim = Black
 )
 
 internal val DolbyDarkColorScheme = darkColorScheme(
-    primary = Indigo80,
-    onPrimary = Indigo20,
-    primaryContainer = Indigo30,
-    onPrimaryContainer = Indigo90,
-    inversePrimary = Indigo40,
+    primary = Blue80,
+    onPrimary = Blue20,
+    primaryContainer = Blue30,
+    onPrimaryContainer = Blue95,
+    inversePrimary = Blue40,
 
-    secondary = Slate80,
-    onSecondary = Slate20,
-    secondaryContainer = Slate30,
-    onSecondaryContainer = Slate90,
+    secondary = Steel80,
+    onSecondary = Steel20,
+    secondaryContainer = Steel30,
+    onSecondaryContainer = Steel95,
 
-    tertiary = Amber80,
-    onTertiary = Amber20,
-    tertiaryContainer = Amber30,
-    onTertiaryContainer = Amber90,
+    tertiary = Teal80,
+    onTertiary = Teal20,
+    tertiaryContainer = Teal30,
+    onTertiaryContainer = Teal95,
 
     error = Red80,
     onError = Red20,
     errorContainer = Red30,
-    onErrorContainer = Red90,
+    onErrorContainer = Red95,
 
-    background = DarkSurface,
+    background = DarkBackground,
     onBackground = DarkOnSurface,
-    surface = DarkSurface,
+    surface = DarkBackground,
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
-    surfaceTint = Indigo80,
+    surfaceTint = Blue80,
     surfaceBright = DarkSurfaceBright,
-    surfaceDim = DarkSurface,
-    surfaceContainerLowest = DarkContainerLowest,
+    surfaceDim = DarkBackground,
+    surfaceContainerLowest = Black,
     surfaceContainerLow = DarkContainerLow,
-    surfaceContainer = DarkContainer,
+    surfaceContainer = DarkBackground,
     surfaceContainerHigh = DarkContainerHigh,
     surfaceContainerHighest = DarkContainerHighest,
 
@@ -153,5 +153,5 @@ internal val DolbyDarkColorScheme = darkColorScheme(
     inverseOnSurface = LightInverseSurface,
     outline = DarkOutline,
     outlineVariant = DarkOutlineVariant,
-    scrim = NeutralBlack
+    scrim = Black
 )

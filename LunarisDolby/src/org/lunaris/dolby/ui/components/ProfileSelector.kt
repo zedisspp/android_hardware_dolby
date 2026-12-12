@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.FilterChip
@@ -95,7 +95,7 @@ fun ProfileSelector(
                         )
                     },
                     modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.RadioButton },
-                    shape = RoundedCornerShape(if (selected) 24.dp else 16.dp),
+                    shape = CircleShape,
                     border = null,
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
