@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.lunaris.dolby.R
+import org.lunaris.dolby.data.DeviceStateManager
 import org.lunaris.dolby.service.AppProfileMonitorService
 import org.lunaris.dolby.DolbyConstants
 
@@ -45,6 +46,10 @@ fun AppProfileSettingsCard(
     }
     var autoPresetEnabled by remember {
         mutableStateOf(prefs.getBoolean(DolbyConstants.PREF_AUTO_PRESET, true))
+    }
+    val deviceStateManager = remember { DeviceStateManager(context) }
+    var snapshotCount by remember {
+        mutableStateOf(deviceStateManager.getAllDeviceKeys().size)
     }
     var showToasts by remember {
         mutableStateOf(prefs.getBoolean("app_profile_show_toasts", true))
@@ -409,6 +414,47 @@ fun AppProfileSettingsCard(
                         }
                     }
                 )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.device_state_snapshots_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.device_state_snapshots_summary, snapshotCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                OutlinedButton(
+                    enabled = snapshotCount > 0,
+                    onClick = {
+                        val cleared = deviceStateManager.clearAllSnapshots()
+                        snapshotCount = deviceStateManager.getAllDeviceKeys().size
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(R.string.device_state_snapshots_cleared, cleared),
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Text(stringResource(R.string.device_state_snapshots_clear))
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))

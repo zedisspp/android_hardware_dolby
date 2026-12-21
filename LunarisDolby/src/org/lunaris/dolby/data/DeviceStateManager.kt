@@ -193,6 +193,12 @@ class DeviceStateManager(private val context: Context) {
             ?: emptyList()
     }
 
+    fun clearAllSnapshots(): Int {
+        val keys = getAllDeviceKeys()
+        keys.forEach { clearSnapshot(it) }
+        return keys.size
+    }
+
     private fun getDevicePrefs(deviceKey: String): SharedPreferences =
         context.getSharedPreferences("device_state_$deviceKey", Context.MODE_PRIVATE)
 

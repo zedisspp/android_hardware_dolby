@@ -208,6 +208,10 @@
     <string name="device_state_memory_section_title">Audio Device Memory</string>
     <string name="auto_preset_title">Auto-select category preset</string>
     <string name="auto_preset_summary">Apply a tuned preset when a new audio output is connected</string>
+    <string name="device_state_snapshots_title">Remembered device snapshots</string>
+    <string name="device_state_snapshots_summary">%1$d saved device configurations</string>
+    <string name="device_state_snapshots_clear">Clear</string>
+    <string name="device_state_snapshots_cleared">Cleared %1$d device snapshots</string>
 
     <!-- AutoEQ Profile -->
     <string name="dolby_autoeq_title">Apply AutoEQ Profile</string>

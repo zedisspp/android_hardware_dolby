@@ -280,7 +280,7 @@ class DolbyEffectService : Service() {
         super.onDestroy()
         handler.removeCallbacks(restoreAfterCommunication)
 
-        if (!communicationBypassActive && isDeviceStateMemoryEnabled) {
+        if (!communicationBypassActive && isDeviceStateMemoryEnabled && repository.getDolbyEnabled()) {
             previousActiveDevice?.let { device ->
                 val key = deviceStateManager.deviceKey(device)
                 deviceStateManager.saveSnapshot(key, repository)
