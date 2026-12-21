@@ -216,7 +216,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
             }
             
             repository.addUserPreset(presetName, newBandGains, currentBandMode)
-            repository.setEqualizerGains(currentProfile, newBandGains, currentBandMode)
+            repository.setEqualizerGainsAllProfiles(newBandGains, currentBandMode)
             
             ToastHelper.showToast(context, context.getString(R.string.dolby_autoeq_applied, headphoneName))
             true
@@ -403,7 +403,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
                     }
                     val newBandGains = state.bandGains.toMutableList()
                     newBandGains[index] = newBandGains[index].copy(gain = gain)
-                    repository.setEqualizerGains(currentProfile, newBandGains, currentBandMode)
+                    repository.setEqualizerGainsAllProfiles(newBandGains, currentBandMode)
                     loadEqualizer()
                 }
             } catch (e: Exception) {
@@ -495,7 +495,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val flatPreset = getBuiltInPresets(currentBandMode).first()
-                repository.setEqualizerGains(currentProfile, flatPreset.bandGains, currentBandMode)
+                repository.setEqualizerGainsAllProfiles(flatPreset.bandGains, currentBandMode)
                 loadEqualizer()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error resetting gains: ${e.message}")
