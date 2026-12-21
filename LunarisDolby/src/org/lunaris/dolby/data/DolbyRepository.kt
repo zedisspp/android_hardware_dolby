@@ -732,7 +732,7 @@ class DolbyRepository private constructor(context: Context) {
                 val effect = ensureEffectControl()
                 val gains = serializeGains(bandGains, bandMode)
                 val gainsString = gains.joinToString(",")
-                profileIds().forEach { profile ->
+                getProfileIds().forEach { profile ->
                     effect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
                     getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
                 }
@@ -753,7 +753,7 @@ class DolbyRepository private constructor(context: Context) {
             synchronized(effectLock) {
                 val effect = ensureEffectControl()
                 val gainsString = gains.joinToString(",")
-                profileIds().forEach { profile ->
+                getProfileIds().forEach { profile ->
                     effect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
                     getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
                 }
@@ -780,10 +780,10 @@ class DolbyRepository private constructor(context: Context) {
     }
 
     fun hasSavedPreset(): Boolean {
-        return profileIds().any { getProfilePrefs(it).contains(DolbyConstants.PREF_PRESET) }
+        return getProfileIds().any { getProfilePrefs(it).contains(DolbyConstants.PREF_PRESET) }
     }
 
-    private fun profileIds(): List<Int> {
+    fun getProfileIds(): List<Int> {
         return context.resources.getStringArray(R.array.dolby_profile_values)
             .mapNotNull { it.toIntOrNull() }
     }

@@ -54,45 +54,43 @@ class DeviceStateManager(private val context: Context) {
     fun saveSnapshot(deviceKey: String, repository: DolbyRepository) {
         val profile = repository.getCurrentProfile()
         val prefs = getDevicePrefs(deviceKey)
-        val editor = prefs.edit()
+        val editor = prefs.edit().clear()
+        val profiles = repository.getProfileIds()
 
         editor.putInt(KEY_VERSION, SNAPSHOT_VERSION)
-
         editor.putBoolean(KEY_DOLBY_ENABLED, repository.getDolbyEnabled())
         editor.putInt(KEY_PROFILE, profile)
+        editor.putString(KEY_PROFILES, profiles.joinToString(","))
 
-        editor.putInt(KEY_IEQ, repository.getIeqPreset(profile))
+        profiles.forEach { p ->
+            editor.putInt(profileKey(p, KEY_IEQ), repository.getIeqPreset(p))
+            editor.putBoolean(profileKey(p, KEY_HP_VIRT), repository.getHeadphoneVirtualizerEnabled(p))
+            editor.putBoolean(profileKey(p, KEY_SPK_VIRT), repository.getSpeakerVirtualizerEnabled(p))
+            editor.putBoolean(profileKey(p, KEY_DIALOGUE), repository.getDialogueEnhancerEnabled(p))
+            editor.putInt(profileKey(p, KEY_DIALOGUE_AMT), repository.getDialogueEnhancerAmount(p))
+            editor.putBoolean(profileKey(p, KEY_BASS_ENABLED), repository.getBassEnhancerEnabled(p))
+            editor.putInt(profileKey(p, KEY_BASS_LEVEL), repository.getBassLevel(p))
+            editor.putInt(profileKey(p, KEY_BASS_CURVE), repository.getBassCurve(p))
+            editor.putBoolean(profileKey(p, KEY_TREBLE_ENABLED), repository.getTrebleEnhancerEnabled(p))
+            editor.putInt(profileKey(p, KEY_TREBLE_LEVEL), repository.getTrebleLevel(p))
+            editor.putBoolean(profileKey(p, KEY_MID_ENABLED), repository.getMidEnhancerEnabled(p))
+            editor.putInt(profileKey(p, KEY_MID_LEVEL), repository.getMidLevel(p))
 
-        editor.putBoolean(KEY_HP_VIRT, repository.getHeadphoneVirtualizerEnabled(profile))
-        editor.putBoolean(KEY_SPK_VIRT, repository.getSpeakerVirtualizerEnabled(profile))
+            if (repository.volumeLevelerSupported) {
+                editor.putBoolean(profileKey(p, KEY_VOLUME), repository.getVolumeLevelerEnabled(p))
+            }
+            if (repository.stereoWideningSupported) {
+                editor.putInt(profileKey(p, KEY_STEREO), repository.getStereoWideningAmount(p))
+            }
 
-        editor.putBoolean(KEY_DIALOGUE, repository.getDialogueEnhancerEnabled(profile))
-        editor.putInt(KEY_DIALOGUE_AMT, repository.getDialogueEnhancerAmount(profile))
-
-        editor.putBoolean(KEY_BASS_ENABLED, repository.getBassEnhancerEnabled(profile))
-        editor.putInt(KEY_BASS_LEVEL, repository.getBassLevel(profile))
-        editor.putInt(KEY_BASS_CURVE, repository.getBassCurve(profile))
-
-        editor.putBoolean(KEY_TREBLE_ENABLED, repository.getTrebleEnhancerEnabled(profile))
-        editor.putInt(KEY_TREBLE_LEVEL, repository.getTrebleLevel(profile))
-
-        editor.putBoolean(KEY_MID_ENABLED, repository.getMidEnhancerEnabled(profile))
-        editor.putInt(KEY_MID_LEVEL, repository.getMidLevel(profile))
-
-        if (repository.volumeLevelerSupported) {
-            editor.putBoolean(KEY_VOLUME, repository.getVolumeLevelerEnabled(profile))
+            val gains = repository.getEqualizerGains(p, BandMode.TWENTY_BAND)
+            editor.putInt(profileKey(p, KEY_EQ_BAND_COUNT), gains.size)
+            editor.putString(profileKey(p, KEY_EQ_GAINS), gains.joinToString(",") { it.gain.toString() })
         }
-        if (repository.stereoWideningSupported) {
-            editor.putInt(KEY_STEREO, repository.getStereoWideningAmount(profile))
-        }
-
-        val gains = repository.getEqualizerGains(profile, BandMode.TWENTY_BAND)
-        editor.putInt(KEY_EQ_BAND_COUNT, gains.size)
-        editor.putString(KEY_EQ_GAINS, gains.joinToString(",") { it.gain.toString() })
 
         editor.apply()
         DolbyConstants.dlog(TAG,
-            "Snapshot saved for device=$deviceKey profile=$profile bands=${gains.size} v=$SNAPSHOT_VERSION")
+            "Snapshot saved for device=$deviceKey profile=$profile profiles=${profiles.size} v=$SNAPSHOT_VERSION")
     }
 
     fun restoreSnapshot(deviceKey: String, repository: DolbyRepository): Boolean {
@@ -114,55 +112,57 @@ class DeviceStateManager(private val context: Context) {
         return try {
             val enabled = prefs.getBoolean(KEY_DOLBY_ENABLED, true)
             val profile = prefs.getInt(KEY_PROFILE, 0)
+            val profiles = prefs.getString(KEY_PROFILES, null)
+                ?.split(",")
+                ?.mapNotNull { it.toIntOrNull() }
+                ?.takeIf { it.isNotEmpty() }
+                ?: repository.getProfileIds()
+
+            profiles.forEach { p ->
+                repository.setIeqPreset(p, prefs.getInt(profileKey(p, KEY_IEQ), 0))
+                repository.setHeadphoneVirtualizerEnabled(p, prefs.getBoolean(profileKey(p, KEY_HP_VIRT), false))
+                repository.setSpeakerVirtualizerEnabled(p, prefs.getBoolean(profileKey(p, KEY_SPK_VIRT), false))
+                repository.setDialogueEnhancerEnabled(p, prefs.getBoolean(profileKey(p, KEY_DIALOGUE), false))
+                repository.setDialogueEnhancerAmount(p, prefs.getInt(profileKey(p, KEY_DIALOGUE_AMT), 6))
+                repository.setBassCurve(p, prefs.getInt(profileKey(p, KEY_BASS_CURVE), 0))
+                repository.setBassLevel(p, prefs.getInt(profileKey(p, KEY_BASS_LEVEL), 0))
+                repository.setBassEnhancerEnabled(p, prefs.getBoolean(profileKey(p, KEY_BASS_ENABLED), false))
+                repository.setTrebleLevel(p, prefs.getInt(profileKey(p, KEY_TREBLE_LEVEL), 0))
+                repository.setTrebleEnhancerEnabled(p, prefs.getBoolean(profileKey(p, KEY_TREBLE_ENABLED), false))
+                repository.setMidLevel(p, prefs.getInt(profileKey(p, KEY_MID_LEVEL), 0))
+                repository.setMidEnhancerEnabled(p, prefs.getBoolean(profileKey(p, KEY_MID_ENABLED), false))
+
+                if (repository.volumeLevelerSupported) {
+                    repository.setVolumeLevelerEnabled(p, prefs.getBoolean(profileKey(p, KEY_VOLUME), false))
+                }
+                if (repository.stereoWideningSupported) {
+                    repository.setStereoWideningAmount(p, prefs.getInt(profileKey(p, KEY_STEREO), 32))
+                }
+
+                val storedBandCount = prefs.getInt(profileKey(p, KEY_EQ_BAND_COUNT), -1)
+                val gainsStr = prefs.getString(profileKey(p, KEY_EQ_GAINS), null)
+                if (gainsStr != null && storedBandCount > 0) {
+                    val gains = gainsStr.split(",").mapNotNull { it.toIntOrNull() }
+                    if (gains.size == storedBandCount) {
+                        val bandGains = gains.mapIndexed { i, g ->
+                            BandGain(
+                                frequency = DolbyRepository.BAND_FREQUENCIES_20.getOrElse(i) { i },
+                                gain = g
+                            )
+                        }
+                        repository.setEqualizerGains(p, bandGains, BandMode.TWENTY_BAND)
+                    } else {
+                        DolbyConstants.dlog(TAG,
+                            "EQ band count mismatch for $deviceKey profile=$p: stored=$storedBandCount actual=${gains.size} — skipping EQ restore")
+                    }
+                }
+            }
 
             repository.setDolbyEnabled(enabled)
             repository.setCurrentProfile(profile)
 
-            repository.setIeqPreset(profile, prefs.getInt(KEY_IEQ, 0))
-
-            repository.setHeadphoneVirtualizerEnabled(profile, prefs.getBoolean(KEY_HP_VIRT, false))
-            repository.setSpeakerVirtualizerEnabled(profile, prefs.getBoolean(KEY_SPK_VIRT, false))
-
-            repository.setDialogueEnhancerEnabled(profile, prefs.getBoolean(KEY_DIALOGUE, false))
-            repository.setDialogueEnhancerAmount(profile, prefs.getInt(KEY_DIALOGUE_AMT, 6))
-
-            repository.setBassCurve(profile, prefs.getInt(KEY_BASS_CURVE, 0))
-            repository.setBassLevel(profile, prefs.getInt(KEY_BASS_LEVEL, 0))
-            repository.setBassEnhancerEnabled(profile, prefs.getBoolean(KEY_BASS_ENABLED, false))
-
-            repository.setTrebleLevel(profile, prefs.getInt(KEY_TREBLE_LEVEL, 0))
-            repository.setTrebleEnhancerEnabled(profile, prefs.getBoolean(KEY_TREBLE_ENABLED, false))
-
-            repository.setMidLevel(profile, prefs.getInt(KEY_MID_LEVEL, 0))
-            repository.setMidEnhancerEnabled(profile, prefs.getBoolean(KEY_MID_ENABLED, false))
-
-            if (repository.volumeLevelerSupported) {
-                repository.setVolumeLevelerEnabled(profile, prefs.getBoolean(KEY_VOLUME, false))
-            }
-            if (repository.stereoWideningSupported) {
-                repository.setStereoWideningAmount(profile, prefs.getInt(KEY_STEREO, 32))
-            }
-
-            val storedBandCount = prefs.getInt(KEY_EQ_BAND_COUNT, -1)
-            val gainsStr = prefs.getString(KEY_EQ_GAINS, null)
-            if (gainsStr != null && storedBandCount > 0) {
-                val gains = gainsStr.split(",").mapNotNull { it.toIntOrNull() }
-                if (gains.size == storedBandCount) {
-                    val bandGains = gains.mapIndexed { i, g ->
-                        BandGain(
-                            frequency = DolbyRepository.BAND_FREQUENCIES_20.getOrElse(i) { i },
-                            gain = g
-                        )
-                    }
-                    repository.setEqualizerGains(profile, bandGains, BandMode.TWENTY_BAND)
-                } else {
-                    DolbyConstants.dlog(TAG,
-                        "EQ band count mismatch for $deviceKey: stored=$storedBandCount actual=${gains.size} — skipping EQ restore")
-                }
-            }
-
             DolbyConstants.dlog(TAG,
-                "Snapshot restored for device=$deviceKey profile=$profile v=$storedVersion")
+                "Snapshot restored for device=$deviceKey profile=$profile profiles=${profiles.size} v=$storedVersion")
             true
         } catch (e: Exception) {
             DolbyConstants.dlog(TAG,
@@ -196,14 +196,17 @@ class DeviceStateManager(private val context: Context) {
     private fun getDevicePrefs(deviceKey: String): SharedPreferences =
         context.getSharedPreferences("device_state_$deviceKey", Context.MODE_PRIVATE)
 
+    private fun profileKey(profile: Int, key: String): String = "p${profile}_$key"
+
     companion object {
         private const val TAG = "DeviceStateManager"
 
-        const val SNAPSHOT_VERSION = 1
+        const val SNAPSHOT_VERSION = 2
 
         private const val KEY_VERSION = "snapshot_version"
         private const val KEY_DOLBY_ENABLED = "enabled"
         private const val KEY_PROFILE = "profile"
+        private const val KEY_PROFILES = "profiles"
         private const val KEY_IEQ = "ieq"
         private const val KEY_HP_VIRT = "hp_virt"
         private const val KEY_SPK_VIRT = "spk_virt"
