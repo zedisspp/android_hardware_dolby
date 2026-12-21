@@ -748,8 +748,9 @@ class DolbyRepository private constructor(context: Context) {
             val values = context.resources.getStringArray(R.array.dolby_preset_values)
             val index = names.indexOf(presetName)
             if (index < 0) return false
-            val gains = values[index].split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
-            if (gains.size != 20) return false
+            val rawGains = values[index].split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
+            if (rawGains.size != 20) return false
+            val gains = convertPresetGainsToBandMode(rawGains, getBandMode())
             synchronized(effectLock) {
                 val effect = ensureEffectControl()
                 val gainsString = gains.joinToString(",")
@@ -792,11 +793,18 @@ class DolbyRepository private constructor(context: Context) {
             val currentGainsString = gains.joinToString(",")
             val currentTenBandString = gains.filterIndexed { index, _ -> index % 2 == 0 }.joinToString(",")
             
+            val bandMode = getBandMode()
             val presetValues = context.resources.getStringArray(R.array.dolby_preset_values)
             val presetNames = context.resources.getStringArray(R.array.dolby_preset_entries)
             
             presetValues.forEachIndexed { index, preset ->
-                if (gainsMatch(preset, currentGainsString)) {
+                val rawPreset = preset.split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
+                val expected = if (rawPreset.size == 20) {
+                    convertPresetGainsToBandMode(rawPreset, bandMode).joinToString(",")
+                } else {
+                    preset
+                }
+                if (gainsMatch(expected, currentGainsString)) {
                     return presetNames[index]
                 }
             }
@@ -819,6 +827,26 @@ class DolbyRepository private constructor(context: Context) {
             DolbyConstants.dlog(TAG, "Error getting preset name: ${e.message}")
             context.getString(R.string.dolby_preset_custom)
         }
+    }
+
+    private fun convertPresetGainsToBandMode(presetGains: IntArray, bandMode: BandMode): IntArray {
+        if (bandMode == BandMode.TWENTY_BAND) return presetGains.copyOf()
+        if (presetGains.size != BAND_FREQUENCIES_20.size) return IntArray(20) { 0 }
+
+        val frequencies = when (bandMode) {
+            BandMode.TEN_BAND -> BAND_FREQUENCIES_10
+            BandMode.FIFTEEN_BAND -> BAND_FREQUENCIES_15
+            BandMode.TWENTY_BAND -> BAND_FREQUENCIES_20
+        }
+        val indices = when (bandMode) {
+            BandMode.TEN_BAND -> TEN_BAND_INDICES
+            BandMode.FIFTEEN_BAND -> FIFTEEN_BAND_INDICES
+            BandMode.TWENTY_BAND -> (0..19).toList()
+        }
+        val bandGains = frequencies.mapIndexed { i, freq ->
+            BandGain(frequency = freq, gain = presetGains.getOrElse(indices.getOrElse(i) { i }) { 0 })
+        }
+        return serializeGains(bandGains, bandMode)
     }
 
     private fun gainsMatch(gains1: String, gains2: String): Boolean {
