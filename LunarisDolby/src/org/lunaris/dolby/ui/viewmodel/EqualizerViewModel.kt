@@ -35,7 +35,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
     val uiState: StateFlow<EqualizerUiState> = _uiState.asStateFlow()
 
     @Volatile private var currentProfile = 0
-    @Volatile private var currentBandMode = BandMode.TEN_BAND
+    @Volatile private var currentBandMode = BandMode.TWENTY_BAND
     private var profileChangeJob: Job? = null
     @Volatile private var isCleared = false
 
@@ -317,7 +317,7 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
                     preset.bandGains
                 }
                 
-                repository.setEqualizerGains(currentProfile, targetGains, currentBandMode)
+                repository.setEqualizerGainsAllProfiles(targetGains, currentBandMode)
                 loadEqualizer()
             } catch (e: Exception) {
                 DolbyConstants.dlog(TAG, "Error setting preset: ${e.message}")

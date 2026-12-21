@@ -29,7 +29,7 @@ class DolbyEffectService : Service() {
         getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
     }
     private val isDeviceStateMemoryEnabled: Boolean
-        get() = dolbyPrefs.getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, false)
+        get() = dolbyPrefs.getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, true)
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var repository: DolbyRepository
     private lateinit var deviceStateManager: DeviceStateManager
@@ -167,10 +167,18 @@ class DolbyEffectService : Service() {
                 Log.d(TAG, "Restoring current device after communication: $key")
                 val restored = deviceStateManager.restoreSnapshot(key, repository)
                 if (!restored) {
-                    repository.applySavedState()
+                    if (repository.hasSavedPreset()) {
+                        repository.applySavedState()
+                    } else if (!applyAutoPresetForDevice(currentDevice)) {
+                        repository.applySavedState()
+                    }
                 }
             } else {
-                repository.applySavedState()
+                if (!repository.hasSavedPreset() && applyAutoPresetForDevice(currentDevice)) {
+                    Log.d(TAG, "Applied auto preset for current output device")
+                } else {
+                    repository.applySavedState()
+                }
             }
         } else {
             repository.updateSpeakerState()
@@ -208,18 +216,31 @@ class DolbyEffectService : Service() {
                 Log.d(TAG, "Restoring snapshot for new device: $newKey")
                 val restored = deviceStateManager.restoreSnapshot(newKey, repository)
                 if (!restored) {
-                    Log.d(TAG, "First time device, applying saved state as base")
-                    repository.applySavedState()
+                    Log.d(TAG, "First time device, applying auto preset or saved state")
+                    if (!applyAutoPresetForDevice(newDevice)) {
+                        repository.applySavedState()
+                    }
                 }
             } else {
-                Log.d(TAG, "Device state memory disabled, applying saved state")
-                repository.applySavedState()
+                Log.d(TAG, "Device state memory disabled, applying auto preset or saved state")
+                if (!applyAutoPresetForDevice(newDevice)) {
+                    repository.applySavedState()
+                }
             }
             previousActiveDevice = newDevice
         } else {
             repository.applySavedState()
             previousActiveDevice = null
         }
+    }
+
+    private fun applyAutoPresetForDevice(device: AudioDeviceInfo?): Boolean {
+        val presetName = repository.getAutoPresetName(device) ?: return false
+        val applied = repository.applyBuiltInPresetToAllProfiles(presetName)
+        if (applied) {
+            Log.d(TAG, "Applied auto preset '$presetName' for ${device?.debugString()}")
+        }
+        return applied
     }
 
     private fun getCurrentOutputDevice(): AudioDeviceInfo? {

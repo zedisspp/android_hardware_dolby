@@ -99,7 +99,7 @@ class DolbyRepository private constructor(context: Context) {
     }
 
     private fun restoreSavedProfileIfNeeded(effect: DolbyAudioEffect) {
-        val savedProfile = readSavedProfile() ?: return
+        val savedProfile = readSavedProfile() ?: 0
         if (effect.profile != savedProfile) {
             effect.profile = savedProfile
         }
@@ -318,12 +318,12 @@ class DolbyRepository private constructor(context: Context) {
     }
 
     fun getBandMode(): BandMode {
-        val mode = defaultPrefs.getString(DolbyConstants.PREF_BAND_MODE, "10")
+        val mode = defaultPrefs.getString(DolbyConstants.PREF_BAND_MODE, "20")
         return when (mode) {
             "10" -> BandMode.TEN_BAND
             "15" -> BandMode.FIFTEEN_BAND
             "20" -> BandMode.TWENTY_BAND
-            else -> BandMode.TEN_BAND
+            else -> BandMode.TWENTY_BAND
         }
     }
 
@@ -724,6 +724,68 @@ class DolbyRepository private constructor(context: Context) {
                 DolbyConstants.dlog(TAG, "Error setting equalizer gains: ${e.message}")
             }
         }
+    }
+
+    fun setEqualizerGainsAllProfiles(bandGains: List<BandGain>, bandMode: BandMode) {
+        synchronized(effectLock) {
+            try {
+                val effect = ensureEffectControl()
+                val gains = serializeGains(bandGains, bandMode)
+                val gainsString = gains.joinToString(",")
+                profileIds().forEach { profile ->
+                    effect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
+                    getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
+                }
+            } catch (e: Exception) {
+                DolbyConstants.dlog(TAG, "Error setting equalizer gains for all profiles: ${e.message}")
+            }
+        }
+    }
+
+    fun applyBuiltInPresetToAllProfiles(presetName: String): Boolean {
+        return try {
+            val names = context.resources.getStringArray(R.array.dolby_preset_entries)
+            val values = context.resources.getStringArray(R.array.dolby_preset_values)
+            val index = names.indexOf(presetName)
+            if (index < 0) return false
+            val gains = values[index].split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
+            if (gains.size != 20) return false
+            synchronized(effectLock) {
+                val effect = ensureEffectControl()
+                val gainsString = gains.joinToString(",")
+                profileIds().forEach { profile ->
+                    effect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
+                    getProfilePrefs(profile).edit().putString(DolbyConstants.PREF_PRESET, gainsString).apply()
+                }
+            }
+            true
+        } catch (e: Exception) {
+            DolbyConstants.dlog(TAG, "Error applying built-in preset $presetName: ${e.message}")
+            false
+        }
+    }
+
+    fun getAutoPresetName(device: AudioDeviceInfo?): String? = when (device?.type) {
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.dolby_preset_rubyx)
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.dolby_preset_rubyx_wired)
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE -> context.getString(R.string.dolby_preset_rubyx_usb)
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        AudioDeviceInfo.TYPE_BLE_BROADCAST -> context.getString(R.string.dolby_preset_rubyx_bt)
+        else -> null
+    }
+
+    fun hasSavedPreset(): Boolean {
+        return profileIds().any { getProfilePrefs(it).contains(DolbyConstants.PREF_PRESET) }
+    }
+
+    private fun profileIds(): List<Int> {
+        return context.resources.getStringArray(R.array.dolby_profile_values)
+            .mapNotNull { it.toIntOrNull() }
     }
 
     fun getPresetName(profile: Int): String {

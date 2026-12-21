@@ -46,6 +46,11 @@
         <item>@string/dolby_preset_movie</item>
         <item>@string/dolby_preset_rb</item>
         <item>@string/dolby_preset_vocal</item>
+        <item>@string/dolby_preset_rubyx</item>
+        <item>@string/dolby_preset_rubyx_wired</item>
+        <item>@string/dolby_preset_rubyx_bt</item>
+        <item>@string/dolby_preset_rubyx_iem</item>
+        <item>@string/dolby_preset_rubyx_usb</item>
     </string-array>
 
      <string-array name="dolby_preset_values">
@@ -72,6 +77,11 @@
         <item>30,30,61,85,90,70,61,61,50,80,35,35,80,100,80,75,70,65,60,55</item>
         <item>30,30,70,61,45,15,-15,-20,-15,20,25,30,35,38,40,38,35,32,30,28</item>
         <item>-15,-20,-30,-30,-5,15,35,35,35,30,20,15,0,0,-15,-12,-10,-8,-6,-4</item>
+        <item>15,30,20,-10,-25,-20,0,0,5,15,25,20,-10,-30,-10,10,15,15,10,5</item>
+        <item>20,25,15,0,-15,-10,0,5,10,15,20,15,-10,-20,-15,-10,5,10,10,5</item>
+        <item>10,20,15,0,-15,-10,-5,0,5,15,20,15,-5,-20,-15,-5,5,10,5,0</item>
+        <item>15,20,10,-5,-15,-10,0,0,5,10,20,15,-10,-15,-20,-10,5,10,10,5</item>
+        <item>10,20,15,0,-10,-10,-5,0,5,10,20,15,-5,-20,-15,-10,5,10,10,5</item>
     </string-array>
 
     <string-array name="dolby_ieq_entries">
