@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.R
@@ -30,6 +31,9 @@ class AppProfileMonitorService : Service() {
     private lateinit var appProfileManager: AppProfileManager
     private lateinit var dolbyRepository: DolbyRepository
     private lateinit var audioManager: AudioManager
+    private val powerManager: PowerManager by lazy {
+        getSystemService(Context.POWER_SERVICE) as PowerManager
+    }
     private val lastPackageName = AtomicReference<String?>(null)
     private var originalProfile: Int = -1
     private var isMonitoring = false
@@ -163,8 +167,10 @@ class AppProfileMonitorService : Service() {
                 device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
                 device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                 device.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                device.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
                 device.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
-                device.type == AudioDeviceInfo.TYPE_BLE_SPEAKER
+                device.type == AudioDeviceInfo.TYPE_BLE_SPEAKER ||
+                device.type == AudioDeviceInfo.TYPE_BLE_BROADCAST
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking headphone connection", e)
@@ -189,6 +195,10 @@ class AppProfileMonitorService : Service() {
                     pendingSwitchRunnable?.let { switchHandler.removeCallbacks(it) }
                     pendingSwitchRunnable = null
                 }
+                return
+            }
+
+            if (!powerManager.isInteractive) {
                 return
             }
             
@@ -316,7 +326,7 @@ class AppProfileMonitorService : Service() {
     companion object {
         private const val TAG = "AppProfileMonitor"
         private const val CHECK_INTERVAL = 2000L
-        private const val EVENT_QUERY_WINDOW = CHECK_INTERVAL * 5
+        private const val EVENT_QUERY_WINDOW = CHECK_INTERVAL * 2
         private const val SWITCH_DELAY = 300L
 
         private const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
