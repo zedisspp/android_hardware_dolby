@@ -43,6 +43,9 @@ fun AppProfileSettingsCard(
     var isDeviceStateMemoryEnabled by remember {
         mutableStateOf(prefs.getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, true))
     }
+    var autoPresetEnabled by remember {
+        mutableStateOf(prefs.getBoolean(DolbyConstants.PREF_AUTO_PRESET, true))
+    }
     var showToasts by remember {
         mutableStateOf(prefs.getBoolean("app_profile_show_toasts", true))
     }
@@ -333,6 +336,62 @@ fun AppProfileSettingsCard(
                             targetState = isDeviceStateMemoryEnabled,
                             animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
                             label = "device_memory_switch_icon"
+                        ) { isChecked ->
+                            if (isChecked) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.auto_preset_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.auto_preset_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Switch(
+                    checked = autoPresetEnabled,
+                    onCheckedChange = { enabled ->
+                        autoPresetEnabled = enabled
+                        prefs.edit()
+                            .putBoolean(DolbyConstants.PREF_AUTO_PRESET, enabled)
+                            .apply()
+                    },
+                    thumbContent = {
+                        Crossfade(
+                            targetState = autoPresetEnabled,
+                            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                            label = "auto_preset_switch_icon"
                         ) { isChecked ->
                             if (isChecked) {
                                 Icon(

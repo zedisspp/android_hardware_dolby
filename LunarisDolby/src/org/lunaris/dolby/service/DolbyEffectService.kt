@@ -30,6 +30,8 @@ class DolbyEffectService : Service() {
     }
     private val isDeviceStateMemoryEnabled: Boolean
         get() = dolbyPrefs.getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, true)
+    private val isAutoPresetEnabled: Boolean
+        get() = dolbyPrefs.getBoolean(DolbyConstants.PREF_AUTO_PRESET, true)
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var repository: DolbyRepository
     private lateinit var deviceStateManager: DeviceStateManager
@@ -223,6 +225,7 @@ class DolbyEffectService : Service() {
     }
 
     private fun applyAutoPresetForDevice(device: AudioDeviceInfo?): Boolean {
+        if (!isAutoPresetEnabled) return false
         val presetName = repository.getAutoPresetName(device) ?: return false
         val applied = repository.applyBuiltInPresetToAllProfiles(presetName)
         if (applied) {
