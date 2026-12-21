@@ -226,10 +226,10 @@ class DolbyEffectService : Service() {
 
     private fun applyAutoPresetForDevice(device: AudioDeviceInfo?): Boolean {
         if (!isAutoPresetEnabled) return false
-        val presetName = repository.getAutoPresetName(device) ?: return false
-        val applied = repository.applyBuiltInPresetToAllProfiles(presetName)
+        val presetResId = repository.getAutoPresetResId(device) ?: return false
+        val applied = repository.applyBuiltInPresetToAllProfiles(presetResId)
         if (applied) {
-            Log.d(TAG, "Applied auto preset '$presetName' for ${device?.debugString()}")
+            Log.d(TAG, "Applied auto preset '${getString(presetResId)}' for ${device?.debugString()}")
         }
         return applied
     }

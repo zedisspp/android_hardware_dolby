@@ -742,10 +742,11 @@ class DolbyRepository private constructor(context: Context) {
         }
     }
 
-    fun applyBuiltInPresetToAllProfiles(presetName: String): Boolean {
+    fun applyBuiltInPresetToAllProfiles(presetResId: Int): Boolean {
         return try {
             val names = context.resources.getStringArray(R.array.dolby_preset_entries)
             val values = context.resources.getStringArray(R.array.dolby_preset_values)
+            val presetName = context.getString(presetResId)
             val index = names.indexOf(presetName)
             if (index < 0) return false
             val rawGains = values[index].split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
@@ -761,22 +762,22 @@ class DolbyRepository private constructor(context: Context) {
             }
             true
         } catch (e: Exception) {
-            DolbyConstants.dlog(TAG, "Error applying built-in preset $presetName: ${e.message}")
+            DolbyConstants.dlog(TAG, "Error applying built-in preset ${context.getString(presetResId)}: ${e.message}")
             false
         }
     }
 
-    fun getAutoPresetName(device: AudioDeviceInfo?): String? = when (device?.type) {
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.dolby_preset_rubyx)
+    fun getAutoPresetResId(device: AudioDeviceInfo?): Int? = when (device?.type) {
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> R.string.dolby_preset_rubyx
         AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-        AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.dolby_preset_rubyx_wired)
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> R.string.dolby_preset_rubyx_wired
         AudioDeviceInfo.TYPE_USB_HEADSET,
-        AudioDeviceInfo.TYPE_USB_DEVICE -> context.getString(R.string.dolby_preset_rubyx_usb)
+        AudioDeviceInfo.TYPE_USB_DEVICE -> R.string.dolby_preset_rubyx_usb
         AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
         AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
         AudioDeviceInfo.TYPE_BLE_HEADSET,
         AudioDeviceInfo.TYPE_BLE_SPEAKER,
-        AudioDeviceInfo.TYPE_BLE_BROADCAST -> context.getString(R.string.dolby_preset_rubyx_bt)
+        AudioDeviceInfo.TYPE_BLE_BROADCAST -> R.string.dolby_preset_rubyx_bt
         else -> null
     }
 
