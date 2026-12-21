@@ -779,10 +779,6 @@ class DolbyRepository private constructor(context: Context) {
         else -> null
     }
 
-    fun hasSavedPreset(): Boolean {
-        return getProfileIds().any { getProfilePrefs(it).contains(DolbyConstants.PREF_PRESET) }
-    }
-
     fun getProfileIds(): List<Int> {
         return context.resources.getStringArray(R.array.dolby_profile_values)
             .mapNotNull { it.toIntOrNull() }

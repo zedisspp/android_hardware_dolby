@@ -36,7 +36,6 @@ class DolbyEffectService : Service() {
     private var previousActiveDevice: AudioDeviceInfo? = null
     private var hadActivePlayback = false
     private var communicationBypassActive = false
-    private var deviceChangePendingDuringCommunication = false
 
     private val restoreAfterCommunication = object : Runnable {
         override fun run() {
@@ -48,15 +47,10 @@ class DolbyEffectService : Service() {
                 return
             }
 
-            if (deviceChangePendingDuringCommunication) {
-                Log.d(TAG, "Applying deferred output-device state after communication")
-            }
-
             Log.d(TAG, "Communication route settle window ended, restoring Dolby state")
             repository.setCommunicationBypassActive(false)
             communicationBypassActive = false
             restoreCurrentDeviceState()
-            deviceChangePendingDuringCommunication = false
         }
     }
 
@@ -79,8 +73,7 @@ class DolbyEffectService : Service() {
         override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
             Log.d(TAG, "Devices added: ${addedDevices.map { it.debugString() }}")
             if (communicationBypassActive) {
-                deviceChangePendingDuringCommunication = true
-                Log.d(TAG, "Deferring device restore while communication bypass is active")
+                Log.d(TAG, "Deferring device state change while communication bypass is active")
                 return
             }
             handleDeviceChange()
@@ -89,7 +82,6 @@ class DolbyEffectService : Service() {
         override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
             Log.d(TAG, "Devices removed: ${removedDevices.map { it.debugString() }}")
             if (communicationBypassActive) {
-                deviceChangePendingDuringCommunication = true
                 Log.d(TAG, "Skipping device snapshot while communication bypass is active")
                 return
             }
@@ -167,16 +159,13 @@ class DolbyEffectService : Service() {
                 Log.d(TAG, "Restoring current device after communication: $key")
                 val restored = deviceStateManager.restoreSnapshot(key, repository)
                 if (!restored) {
-                    if (repository.hasSavedPreset()) {
-                        repository.applySavedState()
-                    } else if (!applyAutoPresetForDevice(currentDevice)) {
+                    Log.d(TAG, "First time device, applying auto preset or saved state")
+                    if (!applyAutoPresetForDevice(currentDevice)) {
                         repository.applySavedState()
                     }
                 }
             } else {
-                if (!repository.hasSavedPreset() && applyAutoPresetForDevice(currentDevice)) {
-                    Log.d(TAG, "Applied auto preset for current output device")
-                } else {
+                if (!applyAutoPresetForDevice(currentDevice)) {
                     repository.applySavedState()
                 }
             }
@@ -189,7 +178,6 @@ class DolbyEffectService : Service() {
 
     private fun handleDeviceChange() {
         if (communicationBypassActive) {
-            deviceChangePendingDuringCommunication = true
             Log.d(TAG, "Deferring device change while communication bypass is active")
             return
         }
