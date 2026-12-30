@@ -27,7 +27,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.indication
-import androidx.compose.foundation.ripple
+import androidx.compose.material3.ripple
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.painterResource
