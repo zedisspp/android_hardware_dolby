@@ -5,7 +5,6 @@
 -->
 <resources>
 
-    <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_enable">Usar Dolby Atmos</string>
     <string name="dolby_profile_title">Elegir un perfil</string>
@@ -20,6 +19,9 @@
     <string name="dolby_on_with_profile">Activado (%1$s)</string>
     <string name="dolby_category_settings">Ajuste de audio</string>
     <string name="dolby_category_adv_settings">Ajustes avanzados</string>
+    <string name="dolby_category_volume">Volumen</string>
+    <string name="dolby_category_surround">Sonido envolvente</string>
+    <string name="dolby_category_dialogue">Diálogo</string>
     <string name="dolby_adv_settings_footer">Elige un perfil diferente para mostrar los ajustes avanzados.</string>
     <string name="dolby_bass_enhancer">Mejorador de graves</string>
     <string name="dolby_bass_level">Nivel de graves</string>
@@ -48,7 +50,6 @@
     <string name="dolby_notification_listener_label">Servicio Dolby Atmos</string>
     <string name="loading">Cargando…</string>
 
-    <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Dinámico</string>
     <string name="dolby_profile_video">Película/Vídeo</string>
     <string name="dolby_profile_music">Música</string>
@@ -57,7 +58,6 @@
     <string name="dolby_profile_casual">Casual</string>
     <string name="dolby_profile_mood">Estado de ánimo</string>
 
-    <!-- Dolby equalizer presets -->
     <string name="dolby_preset_default">Plano (desactivado)</string>
     <string name="dolby_preset_rock">Rock</string>
     <string name="dolby_preset_jazz">Jazz</string>
@@ -84,7 +84,6 @@
     <string name="advanced">Avanzado</string>
     <string name="home">Inicio</string>
 
-    <!-- Dolby equalizer UI -->
     <string name="dolby_geq_slider_label_gain">Ganancia</string>
     <string name="dolby_geq_preset">Preajuste</string>
     <string name="dolby_geq_preset_name">Nombre del preajuste</string>
@@ -102,13 +101,11 @@
     <string name="band_configuration">Configuración de bandas</string>
     <string name="choose_equalizer_precision">Elige la precisión del ecualizador: más bandas = mayor control</string>
 
-    <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Ecualizador inteligente</string>
     <string name="dolby_balanced">Equilibrado</string>
     <string name="dolby_warm">Cálido</string>
     <string name="dolby_detailed">Detallado</string>
 
-    <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Perfiles de audio por aplicación</string>
     <string name="app_profiles_desc">Asigna diferentes perfiles de audio a aplicaciones individuales para un sonido optimizado según el tipo de contenido</string>
     <string name="app_profiles_search_hint">Buscar aplicaciones…</string>
@@ -131,7 +128,6 @@
     <string name="app_profiles_auto_switch">Cambio automático de perfiles</string>
     <string name="app_profiles_show_toasts">Mostrar notificaciones emergentes</string>
 
-    <!-- Preset Import/Export -->
     <string name="preset_import_export">Importar/Exportar preajustes</string>
     <string name="preset_export_single">Exportar preajuste</string>
     <string name="preset_import_single">Importar preajuste</string>
@@ -145,7 +141,6 @@
     <string name="preset_export_failed">Error al exportar</string>
     <string name="preset_import_failed">Error al importar</string>
 
-    <!-- Notification Access -->
     <string name="notification_access_required">Acceso a notificaciones requerido</string>
     <string name="notification_access_required_desc">Habilita el acceso a notificaciones para mantener Dolby Atmos en segundo plano y permitir el cambio automático de perfiles.</string>
     <string name="enable_notification_access">Habilitar acceso a notificaciones</string>
@@ -154,7 +149,6 @@
     <string name="open_settings">Abrir ajustes</string>
     <string name="cancel">Cancelar</string>
 
-    <!-- import export -->
     <string name="import_export_presets">Importar/Exportar preajustes</string>
     <string name="import_presets">Importar preajustes</string>
     <string name="import_presets_description">Importar preajustes desde archivos o el portapapeles</string>
@@ -166,5 +160,13 @@
     <string name="batch_export">Exportación por lotes</string>
     <string name="batch_export_description">¿Exportar los %1$s preajustes personalizados a un solo archivo?</string>
     <string name="export_all">Exportar todo</string>
-
+    <string name="dolby_mid_enhancer">Mejorador de medios</string>
+    <string name="dolby_mid_level">Nivel de medios</string>
+    <string name="dolby_mid_enhancer_summary">Mejora los sonidos de frecuencia media para voces e instrumentos más claros</string>
+    <string name="credits_title">Créditos y colaboradores</string>
+    <string name="credits_fork_base">Base del fork</string>
+    <string name="credits_interface">Interfaz rediseñada</string>
+    <string name="credits_open">Abrir</string>
+    <string name="credits_view_github">Ver en GitHub</string>
+    <string name="credits_main">Colaboradores principales</string>
 </resources>

@@ -74,10 +74,11 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     private fun restoreSavedProfileIfNeeded() {
-        val savedProfile = readSavedProfile() ?: return
+        val savedProfile = readSavedProfile() ?: 0
         if (dolbyEffect.profile != savedProfile) {
             dolbyEffect.profile = savedProfile
         }
+        _currentProfile.value = savedProfile
         restoreProfilePreset(savedProfile)
         applyProfileSettings(savedProfile)
     }

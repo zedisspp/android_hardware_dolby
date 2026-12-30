@@ -44,23 +44,30 @@ fun ModernDolbySettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
-                    Text(
-                        stringResource(R.string.dolby_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ) 
-                },
+                title = {},
                 actions = {
-                    IconButton(onClick = { showCreditsDialog = true }) {
+                    FilledTonalIconButton(
+                        onClick = { showCreditsDialog = true },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.Info, 
                             contentDescription = "Credits",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    IconButton(onClick = { showResetDialog = true }) {
+                    FilledTonalIconButton(
+                        onClick = { showResetDialog = true },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.RestartAlt, 
                             contentDescription = "Reset",
@@ -69,11 +76,13 @@ fun ModernDolbySettingsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -142,7 +151,7 @@ fun ModernDolbySettingsScreen(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
                             )
                         )
                     )
@@ -204,7 +213,12 @@ private fun ModernDolbySettingsContent(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 16.dp,
+            bottom = 16.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -238,8 +252,8 @@ private fun ModernDolbySettingsContent(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 ModernSettingsCard(
-                    title = "Intelligent Equalizer",
-                    icon = Icons.Default.GraphicEq
+                    title = stringResource(R.string.dolby_ieq),
+                    icon = Icons.Default.Tune
                 ) {
                     ModernIeqSelector(
                         currentPreset = state.profileSettings.ieqPreset,
@@ -262,7 +276,7 @@ private fun ModernDolbySettingsContent(
         }
         
         item {
-            Spacer(modifier = Modifier.height(70.dp))
+            Spacer(modifier = Modifier.height(112.dp))
         }
     }
 }

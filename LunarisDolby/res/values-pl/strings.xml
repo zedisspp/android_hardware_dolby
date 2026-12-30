@@ -5,7 +5,6 @@
 -->
 <resources>
 
-    <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_enable">Użyj Dolby Atmos</string>
     <string name="dolby_profile_title">Wybierz profil</string>
@@ -20,6 +19,9 @@
     <string name="dolby_on_with_profile">Włączone (%1$s)</string>
     <string name="dolby_category_settings">Dostrajanie dźwięku</string>
     <string name="dolby_category_adv_settings">Ustawienia zaawansowane</string>
+    <string name="dolby_category_volume">Głośność</string>
+    <string name="dolby_category_surround">Dźwięk przestrzenny</string>
+    <string name="dolby_category_dialogue">Dialog</string>
     <string name="dolby_adv_settings_footer">Wybierz inny profil, aby wyświetlić ustawienia zaawansowane.</string>
     <string name="dolby_bass_enhancer">Wzmocnienie basu</string>
     <string name="dolby_bass_level">Poziom basu</string>
@@ -48,7 +50,6 @@
     <string name="dolby_notification_listener_label">Usługa Dolby Atmos</string>
     <string name="loading">Ładowanie...</string>
 
-    <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Dynamiczny</string>
     <string name="dolby_profile_video">Film/Wideo</string>
     <string name="dolby_profile_music">Muzyka</string>
@@ -57,7 +58,6 @@
     <string name="dolby_profile_casual">Codzienny</string>
     <string name="dolby_profile_mood">Nastrój</string>
 
-    <!-- Dolby equalizer presets -->
     <string name="dolby_preset_default">Płaski (wyłączony)</string>
     <string name="dolby_preset_rock">Rock</string>
     <string name="dolby_preset_jazz">Jazz</string>
@@ -84,7 +84,6 @@
     <string name="advanced">Zaawansowane</string>
     <string name="home">Strona główna</string>
 
-    <!-- Dolby equalizer UI -->
     <string name="dolby_geq_slider_label_gain">Wzmocnienie</string>
     <string name="dolby_geq_preset">Preset</string>
     <string name="dolby_geq_preset_name">Nazwa presetu</string>
@@ -102,13 +101,11 @@
     <string name="band_configuration">Konfiguracja pasm</string>
     <string name="choose_equalizer_precision">Wybierz precyzję korektora: więcej pasm = dokładniejsza kontrola</string>
 
-    <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Inteligentny korektor</string>
     <string name="dolby_balanced">Zrównoważony</string>
     <string name="dolby_warm">Ciepły</string>
     <string name="dolby_detailed">Szczegółowy</string>
 
-    <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Profile dźwięku dla aplikacji</string>
     <string name="app_profiles_desc">Przypisz różne profile dźwięku do poszczególnych aplikacji, aby zoptymalizować brzmienie w zależności od typu treści</string>
     <string name="app_profiles_search_hint">Szukaj aplikacji...</string>
@@ -131,7 +128,6 @@
     <string name="app_profiles_auto_switch">Automatyczne przełączanie profili</string>
     <string name="app_profiles_show_toasts">Pokaż komunikaty</string>
 
-    <!-- Preset Import/Export -->
     <string name="preset_import_export">Import/Eksport presetów</string>
     <string name="preset_export_single">Eksportuj preset</string>
     <string name="preset_import_single">Importuj preset</string>
@@ -145,7 +141,6 @@
     <string name="preset_export_failed">Eksport nie powiódł się</string>
     <string name="preset_import_failed">Import nie powiódł się</string>
 
-    <!-- Notification Access -->
     <string name="notification_access_required">Wymagany dostęp do powiadomień</string>
     <string name="notification_access_required_desc">Włącz dostęp do powiadomień, aby Dolby Atmos działał w tle i umożliwić automatyczne przełączanie profili.</string>
     <string name="enable_notification_access">Włącz dostęp do powiadomień</string>
@@ -154,7 +149,6 @@
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="cancel">Anuluj</string>
 
-    <!--import export -->
     <string name="import_export_presets">Import/Eksport presetów</string>
     <string name="import_presets">Importuj presety</string>
     <string name="import_presets_description">Importuj presety z plików lub schowka</string>
@@ -167,9 +161,14 @@
     <string name="batch_export_description">Wyeksportować wszystkie %1$s niestandardowe presety do jednego pliku?</string>
     <string name="export_all">Eksportuj wszystkie</string>
 
-    <!-- Dolby mid enhancer -->
     <string name="dolby_mid_enhancer">Wzmocnienie średnich tonów</string>
     <string name="dolby_mid_level">Poziom średnich tonów</string>
     <string name="dolby_mid_enhancer_summary">Wzmacnia średnie częstotliwości dla wyraźniejszych wokali i instrumentów</string>
+    <string name="credits_title">Autorzy i współtwórcy</string>
+    <string name="credits_fork_base">Baza forka</string>
+    <string name="credits_interface">Przebudowany interfejs</string>
+    <string name="credits_open">Otwórz</string>
+    <string name="credits_view_github">Zobacz na GitHubie</string>
+    <string name="credits_main">Główni współtwórcy</string>
 </resources>
 

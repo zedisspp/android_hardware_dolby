@@ -5,10 +5,23 @@
 
 package org.lunaris.dolby.ui.screens
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -33,7 +46,11 @@ fun DolbyNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Settings.route
+        startDestination = Screen.Settings.route,
+        enterTransition = { pageEnter(pop = false) },
+        exitTransition = { pageExit(pop = false) },
+        popEnterTransition = { pageEnter(pop = true) },
+        popExitTransition = { pageExit(pop = true) }
     ) {
         composable(Screen.Settings.route) {
             ModernDolbySettingsScreen(
@@ -81,4 +98,50 @@ fun DolbyNavHost(
             )
         }
     }
+}
+
+private fun routeOrder(route: String?): Int = when (route) {
+    Screen.Settings.route -> 0
+    Screen.Equalizer.route -> 1
+    Screen.Advanced.route -> 2
+    Screen.AppProfiles.route -> 3
+    Screen.ImportExport.route -> 3
+    else -> 0
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageDirection(pop: Boolean): Int {
+    val from = routeOrder(initialState.destination.route)
+    val to = routeOrder(targetState.destination.route)
+    val forward = if (pop) to < from else to >= from
+    return if (forward) 1 else -1
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageEnter(pop: Boolean): EnterTransition {
+    val direction = pageDirection(pop)
+    return slideInHorizontally(
+        initialOffsetX = { width -> direction * width / 7 },
+        animationSpec = spring(
+            dampingRatio = 0.9f,
+            stiffness = Spring.StiffnessMediumLow
+        )
+    ) + fadeIn(animationSpec = tween(durationMillis = 220)) +
+        scaleIn(
+            initialScale = 0.985f,
+            animationSpec = tween(durationMillis = 260)
+        )
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageExit(pop: Boolean): ExitTransition {
+    val direction = pageDirection(pop)
+    return slideOutHorizontally(
+        targetOffsetX = { width -> -direction * width / 10 },
+        animationSpec = spring(
+            dampingRatio = 0.95f,
+            stiffness = Spring.StiffnessMediumLow
+        )
+    ) + fadeOut(animationSpec = tween(durationMillis = 180)) +
+        scaleOut(
+            targetScale = 0.99f,
+            animationSpec = tween(durationMillis = 220)
+        )
 }

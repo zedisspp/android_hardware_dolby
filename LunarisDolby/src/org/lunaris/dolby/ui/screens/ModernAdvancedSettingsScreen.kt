@@ -7,6 +7,7 @@ package org.lunaris.dolby.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import org.lunaris.dolby.R
@@ -51,11 +53,14 @@ fun ModernAdvancedSettingsScreen(
                     ) 
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
@@ -113,7 +118,7 @@ fun ModernAdvancedSettingsScreen(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
                             )
                         )
                     )
@@ -154,13 +159,92 @@ private fun ModernAdvancedSettingsContent(
     navController: NavController,
     modifier: Modifier = Modifier
 ) {
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 16.dp,
+            bottom = 16.dp
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (state.settings.enabled) {
+        if (state.settings.enabled && selectedCategory == null) {
             item {
+                val categories = buildList {
+                    add(Triple("audio", R.string.dolby_category_settings, Icons.Default.Tune))
+                    add(Triple("volume", R.string.dolby_category_volume, Icons.Default.VolumeDown))
+                    if (state.settings.currentProfile != 0) {
+                        add(Triple("surround", R.string.dolby_category_surround, Icons.Default.Headphones))
+                        add(Triple("dialogue", R.string.dolby_category_dialogue, Icons.Default.RecordVoiceOver))
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        categories.forEachIndexed { index, (key, labelRes, icon) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { selectedCategory = key }
+                                    .padding(horizontal = 12.dp, vertical = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (index != categories.lastIndex) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    modifier = Modifier.padding(start = 50.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (selectedCategory != null) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { selectedCategory = null }) {
+                        Icon(Icons.Default.ArrowBack, null, tint = MaterialTheme.colorScheme.onSurface)
+                    }
+                    Text(
+                        text = stringResource(
+                            when (selectedCategory) {
+                                "volume" -> R.string.dolby_category_volume
+                                "surround" -> R.string.dolby_category_surround
+                                "dialogue" -> R.string.dolby_category_dialogue
+                                else -> R.string.dolby_category_settings
+                            }
+                        ),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+        if (state.settings.enabled && selectedCategory != null) {
+            if (selectedCategory == "audio") item {
                 ModernSettingsCard(
                     title = stringResource(R.string.dolby_category_settings),
                     icon = Icons.Default.Tune
@@ -268,9 +352,9 @@ private fun ModernAdvancedSettingsContent(
                 }
             }
             
-            item {
+            if (selectedCategory == "volume") item {
                 ModernSettingsCard(
-                    title = "Volume Leveler",
+                    title = stringResource(R.string.dolby_category_volume),
                     icon = Icons.Default.VolumeDown
                 ) {
                     ModernSettingSwitch(
@@ -285,8 +369,8 @@ private fun ModernAdvancedSettingsContent(
             
             if (state.settings.currentProfile != 0) {
                 item {
-                    ModernSettingsCard(
-                        title = "Surround Virtualizer",
+                    if (selectedCategory == "surround") ModernSettingsCard(
+                        title = stringResource(R.string.dolby_category_surround),
                         icon = Icons.Default.Headphones
                     ) {
                         if (state.isOnSpeaker) {
@@ -323,8 +407,8 @@ private fun ModernAdvancedSettingsContent(
                 }
                 
                 item {
-                    ModernSettingsCard(
-                        title = "Dialogue Enhancement",
+                    if (selectedCategory == "dialogue") ModernSettingsCard(
+                        title = stringResource(R.string.dolby_category_dialogue),
                         icon = Icons.Default.RecordVoiceOver
                     ) {
                         ModernSettingSwitch(
@@ -355,7 +439,8 @@ private fun ModernAdvancedSettingsContent(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -371,7 +456,9 @@ private fun ModernAdvancedSettingsContent(
                         Text(
                             text = stringResource(R.string.dolby_adv_settings_footer),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -381,7 +468,8 @@ private fun ModernAdvancedSettingsContent(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -397,7 +485,9 @@ private fun ModernAdvancedSettingsContent(
                         Text(
                             text = stringResource(R.string.dolby_adv_settings_footer),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -405,7 +495,7 @@ private fun ModernAdvancedSettingsContent(
         }
         
         item {
-            Spacer(modifier = Modifier.height(70.dp))
+            Spacer(modifier = Modifier.height(112.dp))
         }
     }
 }

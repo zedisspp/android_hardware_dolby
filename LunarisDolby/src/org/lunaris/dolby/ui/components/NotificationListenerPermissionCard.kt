@@ -22,7 +22,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.lunaris.dolby.R
+import kotlinx.coroutines.launch
 import org.lunaris.dolby.service.DolbyNotificationListener
+import org.lunaris.dolby.utils.HapticFeedbackHelper
+import org.lunaris.dolby.utils.rememberHapticFeedback
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -32,6 +35,8 @@ fun NotificationListenerPermissionCard(
     val context = LocalContext.current
     var isEnabled by remember { mutableStateOf(isNotificationListenerEnabled(context)) }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         isEnabled = isNotificationListenerEnabled(context)
@@ -46,8 +51,10 @@ fun NotificationListenerPermissionCard(
             modifier = modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer
-            )
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -83,9 +90,17 @@ fun NotificationListenerPermissionCard(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
                 Button(
-                    onClick = { showPermissionDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
+                    onClick = {
+                        scope.launch {
+                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
+                        }
+                        showPermissionDialog = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .squishable(scaleDown = 0.97f),
+                    shape = MaterialTheme.shapes.large,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
@@ -97,58 +112,27 @@ fun NotificationListenerPermissionCard(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.enable_notification_access))
+                    Text(
+                        text = stringResource(R.string.enable_notification_access),
+                        color = MaterialTheme.colorScheme.onError
+                    )
                 }
             }
         }
     }
 
     if (showPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showPermissionDialog = false },
-            icon = {
-                Icon(
-                    Icons.Default.NotificationsActive,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+        ModernConfirmDialog(
+            title = stringResource(R.string.enable_notification_access),
+            message = stringResource(R.string.notification_access_permission_details),
+            icon = Icons.Default.NotificationsActive,
+            onConfirm = {
+                openNotificationListenerSettings(context)
+                showPermissionDialog = false
             },
-            title = { 
-                Text(
-                    stringResource(R.string.enable_notification_access),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                ) 
-            },
-            text = {
-                Text(
-                    stringResource(R.string.notification_access_permission_details),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        openNotificationListenerSettings(context)
-                        showPermissionDialog = false
-                    },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.open_settings))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showPermissionDialog = false },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            shape = MaterialTheme.shapes.extraLarge
+            onDismiss = { showPermissionDialog = false },
+            confirmText = stringResource(R.string.open_settings),
+            dismissText = stringResource(R.string.cancel)
         )
     }
 }

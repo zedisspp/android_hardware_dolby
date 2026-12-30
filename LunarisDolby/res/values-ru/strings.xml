@@ -5,7 +5,6 @@
 -->
 <resources>
 
-    <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_enable">Включить Dolby Atmos</string>
     <string name="dolby_profile_title">Выберите звуковой профиль</string>
@@ -20,6 +19,9 @@
     <string name="dolby_on_with_profile">Вкл (%1$s)</string>
     <string name="dolby_category_settings">Тонкая настройка</string>
     <string name="dolby_category_adv_settings">Дополнительные настройки</string>
+    <string name="dolby_category_volume">Громкость</string>
+    <string name="dolby_category_surround">Объёмный звук</string>
+    <string name="dolby_category_dialogue">Диалоги</string>
     <string name="dolby_adv_settings_footer">Выберите другой профиль, чтобы открыть дополнительные настройки.</string>
 
     <string name="dolby_bass_enhancer">Усиление басов</string>
@@ -53,7 +55,6 @@
     <string name="dolby_notification_listener_label">Служба Dolby Atmos</string>
     <string name="loading">Загрузка…</string>
 
-    <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Динамика</string>
     <string name="dolby_profile_video">Кино</string>
     <string name="dolby_profile_music">Музыка</string>
@@ -62,7 +63,6 @@
     <string name="dolby_profile_casual">Повседневный</string>
     <string name="dolby_profile_mood">Настроение</string>
 
-    <!-- Dolby equalizer presets -->
     <string name="dolby_preset_default">Без обработки</string>
     <string name="dolby_preset_rock">Рок</string>
     <string name="dolby_preset_jazz">Джаз</string>
@@ -89,7 +89,6 @@
     <string name="advanced">Дополнительно</string>
     <string name="home">Главная</string>
 
-    <!-- Dolby equalizer UI -->
     <string name="dolby_geq_slider_label_gain">Усиление</string>
     <string name="dolby_geq_preset">Пресет</string>
     <string name="dolby_geq_preset_name">Название пресета</string>
@@ -107,13 +106,11 @@
     <string name="band_configuration">Количество полос</string>
     <string name="choose_equalizer_precision">Больше полос — точнее настройка звучания</string>
 
-    <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Умный эквалайзер</string>
     <string name="dolby_balanced">Баланс</string>
     <string name="dolby_warm">Тёплый</string>
     <string name="dolby_detailed">Детальный</string>
 
-    <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Профили приложений</string>
     <string name="app_profiles_desc">Назначайте профили приложениям для оптимального звучания</string>
     <string name="app_profiles_search_hint">Поиск…</string>
@@ -136,7 +133,6 @@
     <string name="app_profiles_auto_switch">Автопереключение</string>
     <string name="app_profiles_show_toasts">Уведомления</string>
 
-    <!-- Preset Import/Export -->
     <string name="preset_import_export">Импорт/Экспорт пресетов</string>
     <string name="preset_export_single">Экспортировать</string>
     <string name="preset_import_single">Импортировать</string>
@@ -150,7 +146,6 @@
     <string name="preset_export_failed">Ошибка экспорта</string>
     <string name="preset_import_failed">Ошибка импорта</string>
 
-    <!-- Notification Access -->
     <string name="notification_access_required">Нужен доступ к уведомлениям</string>
     <string name="notification_access_required_desc">Разрешите доступ к уведомлениям для фоновой работы Dolby Atmos и автопереключения профилей.</string>
     <string name="enable_notification_access">Разрешить доступ</string>
@@ -165,7 +160,6 @@
     <string name="open_settings">Открыть настройки</string>
     <string name="cancel">Отмена</string>
 
-    <!-- import export -->
     <string name="import_export_presets">Импорт/Экспорт пресетов</string>
     <string name="import_presets">Импортировать пресеты</string>
     <string name="import_presets_description">Импорт из файлов или буфера обмена</string>
@@ -178,9 +172,14 @@
     <string name="batch_export_description">Экспортировать %1$s пресетов в один файл?</string>
     <string name="export_all">Экспортировать всё</string>
 
-    <!-- Dolby mid enhancer -->
     <string name="dolby_mid_enhancer">Усиление средних частот</string>
     <string name="dolby_mid_level">Уровень средних частот</string>
     <string name="dolby_mid_enhancer_summary">Улучшает средние частоты для более чёткого вокала и инструментов</string>
 
+    <string name="credits_title">Авторы и участники</string>
+    <string name="credits_fork_base">База форка</string>
+    <string name="credits_interface">Интерфейс переработан</string>
+    <string name="credits_open">Открыть</string>
+    <string name="credits_view_github">Открыть на GitHub</string>
+    <string name="credits_main">Основные участники</string>
 </resources>

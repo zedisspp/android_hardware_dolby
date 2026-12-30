@@ -7,7 +7,6 @@ package org.lunaris.dolby.ui.components
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -20,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -27,10 +27,16 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.indication
+import androidx.compose.foundation.ripple
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.ProfileSettings
@@ -40,15 +46,15 @@ import org.lunaris.dolby.utils.*
 @Composable
 fun Modifier.squishable(
     enabled: Boolean = true,
-    scaleDown: Float = 0.93f
+    scaleDown: Float = 0.97f
 ): Modifier {
     var isPressed by remember { mutableStateOf(false) }
     
     val scale by animateFloatAsState(
         targetValue = if (isPressed && enabled) scaleDown else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
+            dampingRatio = 0.62f,
+            stiffness = 720f
         ),
         label = "squish_scale"
     )
@@ -60,7 +66,7 @@ fun Modifier.squishable(
         }
         .indication(
             interactionSource = remember { MutableInteractionSource() },
-            indication = null
+            indication = ripple()
         )
         .pointerInput(enabled) {
             if (enabled) {
@@ -73,6 +79,11 @@ fun Modifier.squishable(
                             }
                             PointerEventType.Release -> {
                                 isPressed = false
+                            }
+                            else -> {
+                                if (event.changes.none { it.pressed }) {
+                                    isPressed = false
+                                }
                             }
                         }
                     }
@@ -90,12 +101,22 @@ fun DolbyMainCard(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
+    val bannerTransition = rememberInfiniteTransition(label = "banner")
+    val bannerShift by bannerTransition.animateFloat(
+        initialValue = -320f,
+        targetValue = 320f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "banner_shift"
+    )
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -103,23 +124,56 @@ fun DolbyMainCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp)
+                    .height(132.dp)
                     .background(
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                                MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)
-                            )
+                                MaterialTheme.colorScheme.primaryContainer,
+                                MaterialTheme.colorScheme.secondaryContainer,
+                                MaterialTheme.colorScheme.primaryContainer
+                            ),
+                            start = Offset(bannerShift, 0f),
+                            end = Offset(bannerShift + 720f, 360f)
                         )
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                AnimatedEqualizerHeader(
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    width = 140.dp,
-                    height = 64.dp,
-                    barCount = 11
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_dolby_logo),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.width(74.dp).height(52.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "Dolby",
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "ATMOS",
+                            style = MaterialTheme.typography.labelLarge,
+                            letterSpacing = 4.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(start = 4.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
             
             Column(
@@ -135,7 +189,9 @@ fun DolbyMainCard(
                             text = stringResource(R.string.dolby_enable),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -149,7 +205,7 @@ fun DolbyMainCard(
                         checked = enabled,
                         onCheckedChange = { 
                             scope.launch {
-                                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.HEAVY_CLICK)
+                                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                             }
                             onEnabledChange(it)
                         },
@@ -206,8 +262,10 @@ fun ModernSettingsCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -217,7 +275,7 @@ fun ModernSettingsCard(
                 Surface(
                     modifier = Modifier.size(40.dp),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -235,7 +293,9 @@ fun ModernSettingsCard(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             
@@ -261,10 +321,11 @@ fun ModernSettingSwitch(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large),
-        color = if (checked) 
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-        else 
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+        color = if (checked)
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        else
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
             modifier = Modifier
@@ -295,12 +356,16 @@ fun ModernSettingSwitch(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -309,7 +374,7 @@ fun ModernSettingSwitch(
                 checked = checked,
                 onCheckedChange = { 
                     scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                     }
                     onCheckedChange(it)
                 },
@@ -363,7 +428,9 @@ fun ModernSettingSlider(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             
             Surface(
@@ -444,58 +511,58 @@ fun ModernSettingSelector(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            Box {
-                Surface(
-                    onClick = { 
-                        scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
-                        }
-                        expanded = true 
-                    },
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
+            Surface(
+                onClick = {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                     }
-                }
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
+                    expanded = true
+                },
+                modifier = Modifier.squishable(scaleDown = 0.95f),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    entryList.forEachIndexed { index, entry ->
-                        val value = valueList.getOrNull(index)?.toIntOrNull() ?: return@forEachIndexed
-                        DropdownMenuItem(
-                            text = { 
-                                Text(
-                                    entry,
-                                    color = if (value == currentValue) 
-                                        MaterialTheme.colorScheme.primary 
-                                    else MaterialTheme.colorScheme.onSurface
-                                )
-                            },
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+
+    if (expanded) {
+        ModernBottomSheet(onDismiss = { expanded = false }) { dismiss ->
+            ModernSheetHeader(title = title)
+            Spacer(modifier = Modifier.height(16.dp))
+            ModernSheetOptions {
+                itemsIndexed(entryList) { index, entry ->
+                    val value = valueList.getOrNull(index)?.toIntOrNull()
+                    if (value != null) {
+                        ModernSheetOption(
+                            title = entry,
+                            selected = value == currentValue,
                             onClick = {
-                                scope.launch {
-                                    haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                                }
-                                expanded = false
-                                onValueChange(value)
+                                dismiss { onValueChange(value) }
                             }
                         )
                     }
@@ -527,7 +594,9 @@ fun ModernIeqSelector(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 12.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -588,28 +657,30 @@ private fun IeqTile(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
+    val corner by animateDpAsState(
+        targetValue = if (isSelected) 99.dp else 16.dp,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+        label = "tile_corner"
+    )
     Surface(
-        onClick = { 
+        onClick = {
             scope.launch {
-                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
+                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
             }
-            onPresetChange(value) 
+            onPresetChange(value)
         },
         modifier = modifier
             .height(72.dp)
-            .squishable(enabled = true, scaleDown = 0.93f),
+            .squishable(enabled = true, scaleDown = 0.96f),
         color = if (isSelected)
             MaterialTheme.colorScheme.primaryContainer
         else
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        shape = if (isSelected)
-            MaterialTheme.shapes.extraLarge
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (isSelected)
+            MaterialTheme.colorScheme.onPrimaryContainer
         else
-            MaterialTheme.shapes.large,
-        border = if (isSelected)
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        else null
+            MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(corner)
     ) {
         Row(
             modifier = Modifier
@@ -621,9 +692,9 @@ private fun IeqTile(
             Surface(
                 modifier = Modifier.size(40.dp),
                 shape = if (isSelected)
-                    MaterialTheme.shapes.extraLarge
+                    RoundedCornerShape(99.dp)
                 else
-                    MaterialTheme.shapes.medium,
+                    RoundedCornerShape(14.dp),
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary
                 else
@@ -663,49 +734,24 @@ fun ModernConfirmDialog(
     message: String,
     icon: ImageVector = Icons.Default.Info,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    confirmText: String? = null,
+    dismissText: String? = null,
+    destructive: Boolean = false
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        title = { 
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            ) 
-        },
-        text = { 
-            Text(
-                message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            ) 
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(stringResource(android.R.string.yes))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(stringResource(android.R.string.no))
-            }
-        },
-        shape = MaterialTheme.shapes.extraLarge
-    )
+    ModernBottomSheet(onDismiss = onDismiss) { dismiss ->
+        ModernSheetHeader(
+            title = title,
+            message = message,
+            icon = icon
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        ModernSheetActions(
+            confirmText = confirmText ?: stringResource(android.R.string.yes),
+            onConfirm = { dismiss { onConfirm() } },
+            dismissText = dismissText ?: stringResource(android.R.string.no),
+            onDismiss = { dismiss {} },
+            destructive = destructive
+        )
+    }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.launch
@@ -59,14 +60,45 @@ fun ProfileCarousel(
         6 to Icons.Default.Favorite
     )
     
+    val colorScheme = MaterialTheme.colorScheme
     val profileGradients = listOf(
-        listOf(Color(0xFF667eea), Color(0xFF764ba2)),
-        listOf(Color(0xFFf093fb), Color(0xFFf5576c)),
-        listOf(Color(0xFF4facfe), Color(0xFF00f2fe)),
-        listOf(Color(0xFFfa709a), Color(0xFFfee140)),
-        listOf(Color(0xFF30cfd0), Color(0xFF330867)),
-        listOf(Color(0xFFff9a56), Color(0xFFff6a88)),
-        listOf(Color(0xFFa18cd1), Color(0xFFfbc2eb))
+        listOf(
+            colorScheme.primaryContainer.copy(alpha = 0.62f),
+            colorScheme.secondaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.secondaryContainer.copy(alpha = 0.62f),
+            colorScheme.tertiaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.tertiaryContainer.copy(alpha = 0.62f),
+            colorScheme.primaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.primaryContainer.copy(alpha = 0.62f),
+            colorScheme.tertiaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.secondaryContainer.copy(alpha = 0.62f),
+            colorScheme.primaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.tertiaryContainer.copy(alpha = 0.62f),
+            colorScheme.secondaryContainer.copy(alpha = 0.42f)
+        ),
+        listOf(
+            colorScheme.primaryContainer.copy(alpha = 0.62f),
+            colorScheme.secondaryContainer.copy(alpha = 0.42f)
+        )
+    )
+    val profileContentColors = listOf(
+        colorScheme.onPrimaryContainer,
+        colorScheme.onSecondaryContainer,
+        colorScheme.onTertiaryContainer,
+        colorScheme.onPrimaryContainer,
+        colorScheme.onSecondaryContainer,
+        colorScheme.onTertiaryContainer,
+        colorScheme.onPrimaryContainer
     )
     
     val initialPage = profileValues.indexOfFirst { it.toInt() == currentProfile }.coerceAtLeast(0)
@@ -79,7 +111,7 @@ fun ProfileCarousel(
     
     LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage != lastPage) {
-            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
+            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
             lastPage = pagerState.currentPage
             
             if (pagerState.currentPage != initialPage) {
@@ -93,11 +125,13 @@ fun ProfileCarousel(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -123,11 +157,14 @@ fun ProfileCarousel(
                     profile = profiles[page],
                     icon = profileIcons[profileValue] ?: Icons.Default.Tune,
                     gradient = profileGradients.getOrElse(profileValue) { profileGradients[0] },
+                    contentColor = profileContentColors.getOrElse(profileValue) {
+                        profileContentColors[0]
+                    },
                     isSelected = page == pagerState.currentPage,
                     pageOffset = pageOffset,
                     onClick = {
                         scope.launch {
-                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
+                            haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                             pagerState.animateScrollToPage(page)
                         }
                     }
@@ -173,6 +210,7 @@ private fun ProfileCard(
     profile: String,
     icon: ImageVector,
     gradient: List<Color>,
+    contentColor: Color,
     isSelected: Boolean,
     pageOffset: Float,
     onClick: () -> Unit
@@ -199,8 +237,12 @@ private fun ProfileCard(
                 this.alpha = alpha
             },
         shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = contentColor
+        ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (isSelected) 8.dp else 2.dp
+            defaultElevation = if (isSelected) 6.dp else 0.dp
         )
     ) {
         Box(
@@ -219,6 +261,10 @@ private fun ProfileCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                 val iconScale by animateFloatAsState(
                     targetValue = if (isSelected) 1f else 0.85f,
                     animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
@@ -230,36 +276,45 @@ private fun ProfileCard(
                         .size(56.dp)
                         .scale(iconScale),
                     shape = CircleShape,
-                    color = Color.White.copy(alpha = 0.3f)
+                    color = contentColor.copy(alpha = 0.16f)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = contentColor,
                             modifier = Modifier.size(36.dp)
                         )
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 
                 Text(
                     text = profile,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
+                    color = contentColor,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
+                }
                 
                 Spacer(modifier = Modifier.height(4.dp))
                 
-                if (isSelected) {
-                    Surface(
-                        modifier = Modifier.height(2.dp).width(24.dp),
-                        shape = CircleShape,
-                        color = Color.White
-                    ) {}
+                Box(
+                    modifier = Modifier.height(2.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isSelected) {
+                        Surface(
+                            modifier = Modifier.height(2.dp).width(24.dp),
+                            shape = CircleShape,
+                            color = contentColor
+                        ) {}
+                    }
                 }
             }
             
@@ -270,7 +325,7 @@ private fun ProfileCard(
                         .padding(10.dp)
                         .size(24.dp),
                     shape = CircleShape,
-                    color = Color.White
+                    color = contentColor
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(

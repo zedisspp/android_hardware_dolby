@@ -31,7 +31,12 @@ import androidx.navigation.NavController
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.AppInfo
 import org.lunaris.dolby.domain.models.AppProfileUiState
+import org.lunaris.dolby.ui.components.ModernBottomSheet
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
+import org.lunaris.dolby.ui.components.ModernSheetHeader
+import org.lunaris.dolby.ui.components.ModernSheetOption
+import org.lunaris.dolby.ui.components.ModernSheetOptions
+import org.lunaris.dolby.ui.components.squishable
 import org.lunaris.dolby.ui.viewmodel.AppProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -56,7 +61,14 @@ fun AppProfileScreen(
                     ) 
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    FilledTonalIconButton(
+                        onClick = { navController.navigateUp() },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -68,7 +80,14 @@ fun AppProfileScreen(
                     if (uiState is AppProfileUiState.Success) {
                         val state = uiState as AppProfileUiState.Success
                         if (state.appsWithProfiles.isNotEmpty()) {
-                            IconButton(onClick = { showClearAllDialog = true }) {
+                            FilledTonalIconButton(
+                                onClick = { showClearAllDialog = true },
+                                modifier = Modifier.squishable(scaleDown = 0.9f),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            ) {
                                 Icon(
                                     Icons.Default.ClearAll, 
                                     contentDescription = "Clear All",
@@ -77,7 +96,14 @@ fun AppProfileScreen(
                             }
                         }
                     }
-                    IconButton(onClick = { viewModel.loadApps() }) {
+                    FilledTonalIconButton(
+                        onClick = { viewModel.loadApps() },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.Refresh, 
                             contentDescription = "Refresh",
@@ -86,11 +112,15 @@ fun AppProfileScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) { paddingValues ->
         when (val state = uiState) {
             is AppProfileUiState.Loading -> {
@@ -122,9 +152,10 @@ fun AppProfileScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
+                            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
                         shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     ) {
                         Row(
                             modifier = Modifier
@@ -201,7 +232,7 @@ fun AppProfileScreen(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(filteredApps, key = { it.packageName }) { app ->
@@ -243,9 +274,19 @@ fun AppProfileScreen(
                         )
                         Button(
                             onClick = { viewModel.loadApps() },
-                            shape = MaterialTheme.shapes.medium
+                            modifier = Modifier
+                                .height(52.dp)
+                                .squishable(scaleDown = 0.96f),
+                            shape = MaterialTheme.shapes.large,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
                         ) {
-                            Text(stringResource(R.string.app_profiles_retry))
+                            Text(
+                                text = stringResource(R.string.app_profiles_retry),
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
                         }
                     }
                 }
@@ -262,7 +303,8 @@ fun AppProfileScreen(
                 viewModel.clearAllAppProfiles()
                 showClearAllDialog = false
             },
-            onDismiss = { showClearAllDialog = false }
+            onDismiss = { showClearAllDialog = false },
+            destructive = true
         )
     }
 }
@@ -283,9 +325,11 @@ private fun AppProfileItem(
             containerColor = if (app.assignedProfile >= 0) {
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
             } else {
-                MaterialTheme.colorScheme.surfaceBright
-            }
-        )
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -331,91 +375,60 @@ private fun AppProfileItem(
                     }
                 )
             }
-            Box {
-                Surface(
-                    onClick = { expanded = true },
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            Surface(
+                onClick = { expanded = true },
+                modifier = Modifier.squishable(scaleDown = 0.95f),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.app_profiles_change),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            Icons.Default.ArrowDropDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.app_profiles_change),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
                 }
+            }
+        }
+    }
 
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    stringResource(R.string.app_profiles_default),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                if (app.assignedProfile == -1) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        },
+    if (expanded) {
+        ModernBottomSheet(onDismiss = { expanded = false }) { dismiss ->
+            ModernSheetHeader(
+                title = app.appName,
+                icon = Icons.Default.Apps
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            ModernSheetOptions {
+                item {
+                    ModernSheetOption(
+                        title = stringResource(R.string.app_profiles_default),
+                        selected = app.assignedProfile == -1,
                         onClick = {
-                            onProfileSelected(-1)
-                            expanded = false
+                            dismiss { onProfileSelected(-1) }
                         }
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    profiles.forEachIndexed { index, profileName ->
-                        val profileValue = profileValues[index].toInt()
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        profileName,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    if (app.assignedProfile == profileValue) {
-                                        Icon(
-                                            Icons.Default.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp),
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            },
-                            onClick = {
-                                onProfileSelected(profileValue)
-                                expanded = false
-                            }
-                        )
-                    }
+                }
+                items(profiles.size) { index ->
+                    val profileValue = profileValues[index].toInt()
+                    ModernSheetOption(
+                        title = profiles[index],
+                        selected = app.assignedProfile == profileValue,
+                        onClick = {
+                            dismiss { onProfileSelected(profileValue) }
+                        }
+                    )
                 }
             }
         }

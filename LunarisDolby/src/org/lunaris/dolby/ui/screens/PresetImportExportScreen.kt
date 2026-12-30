@@ -30,6 +30,7 @@ import org.lunaris.dolby.data.PresetExportManager
 import org.lunaris.dolby.domain.models.EqualizerPreset
 import org.lunaris.dolby.domain.models.EqualizerUiState
 import org.lunaris.dolby.ui.components.ModernConfirmDialog
+import org.lunaris.dolby.ui.components.squishable
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
 import org.lunaris.dolby.utils.ToastHelper
 
@@ -164,7 +165,14 @@ fun PresetImportExportScreen(
                     ) 
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    FilledTonalIconButton(
+                        onClick = { navController.navigateUp() },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack, 
                             contentDescription = "Back",
@@ -173,7 +181,14 @@ fun PresetImportExportScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showBatchExport = true }) {
+                    FilledTonalIconButton(
+                        onClick = { showBatchExport = true },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.FileDownload, 
                             contentDescription = "Batch export",
@@ -182,18 +197,27 @@ fun PresetImportExportScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) { paddingValues ->
         Box(modifier = Modifier.padding(paddingValues)) {
             when (val state = uiState) {
                 is EqualizerUiState.Success -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = 16.dp,
+                            bottom = 16.dp
+                        ),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         item {
@@ -201,8 +225,10 @@ fun PresetImportExportScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceBright
-                                )
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(modifier = Modifier.padding(20.dp)) {
                                     Row(
@@ -242,8 +268,11 @@ fun PresetImportExportScreen(
                                     ) {
                                         Button(
                                             onClick = { importLauncher.launch("*/*") },
-                                            modifier = Modifier.weight(1f),
-                                            shape = MaterialTheme.shapes.medium,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(52.dp)
+                                                .squishable(scaleDown = 0.96f),
+                                            shape = MaterialTheme.shapes.large,
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primary,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -251,12 +280,19 @@ fun PresetImportExportScreen(
                                         ) {
                                             Icon(Icons.Default.FolderOpen, contentDescription = null)
                                             Spacer(Modifier.width(8.dp))
-                                            Text(stringResource(R.string.import_single_file))
+                                            Text(
+                                                text = stringResource(R.string.import_single_file),
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                maxLines = 1
+                                            )
                                         }
                                         Button(
                                             onClick = { batchImportLauncher.launch("*/*") },
-                                            modifier = Modifier.weight(1f),
-                                            shape = MaterialTheme.shapes.medium,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(52.dp)
+                                                .squishable(scaleDown = 0.96f),
+                                            shape = MaterialTheme.shapes.large,
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primary,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -264,11 +300,15 @@ fun PresetImportExportScreen(
                                         ) {
                                             Icon(Icons.Default.FolderCopy, contentDescription = null)
                                             Spacer(Modifier.width(8.dp))
-                                            Text(stringResource(R.string.import_batch))
+                                            Text(
+                                                text = stringResource(R.string.import_batch),
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                maxLines = 1
+                                            )
                                         }
                                     }
                                     Spacer(Modifier.height(8.dp))
-                                    OutlinedButton(
+                                    Button(
                                         onClick = {
                                             scope.launch {
                                                 isLoading = true
@@ -295,15 +335,26 @@ fun PresetImportExportScreen(
                                                 isLoading = false
                                             }
                                         },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = MaterialTheme.shapes.medium,
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            contentColor = MaterialTheme.colorScheme.primary
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(52.dp)
+                                            .squishable(scaleDown = 0.97f),
+                                        shape = MaterialTheme.shapes.large,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(
+                                            defaultElevation = 0.dp
                                         )
                                     ) {
                                         Icon(Icons.Default.ContentPaste, contentDescription = null)
                                         Spacer(Modifier.width(8.dp))
-                                        Text(stringResource(R.string.import_from_clipboard))
+                                        Text(
+                                            text = stringResource(R.string.import_from_clipboard),
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            maxLines = 1
+                                        )
                                     }
                                 }
                             }
@@ -390,8 +441,9 @@ fun PresetImportExportScreen(
                 ) {
                     Surface(
                         shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 8.dp
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        shadowElevation = 8.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp),
@@ -414,47 +466,17 @@ fun PresetImportExportScreen(
         val state = uiState as? EqualizerUiState.Success
         val presetCount = state?.presets?.count { it.isUserDefined } ?: 0
         
-        AlertDialog(
-            onDismissRequest = { showBatchExport = false },
-            icon = {
-                Icon(
-                    Icons.Default.FileDownload,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+        ModernConfirmDialog(
+            title = stringResource(R.string.batch_export),
+            message = stringResource(R.string.batch_export_description, presetCount),
+            icon = Icons.Default.FileDownload,
+            onConfirm = {
+                showBatchExport = false
+                batchExportLauncher.launch("dolby_presets_backup.ldp")
             },
-            title = { 
-                Text(
-                    stringResource(R.string.batch_export),
-                    color = MaterialTheme.colorScheme.onSurface
-                ) 
-            },
-            text = { 
-                Text(
-                    stringResource(R.string.batch_export_description, presetCount),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                ) 
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        batchExportLauncher.launch("dolby_presets_backup.ldp")
-                    },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.export_all))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showBatchExport = false },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            shape = MaterialTheme.shapes.extraLarge
+            onDismiss = { showBatchExport = false },
+            confirmText = stringResource(R.string.export_all),
+            dismissText = stringResource(R.string.cancel)
         )
     }
     
@@ -475,7 +497,8 @@ fun PresetImportExportScreen(
             onDismiss = {
                 showDeleteDialog = false
                 presetToDelete = null
-            }
+            },
+            destructive = true
         )
     }
 }
@@ -492,8 +515,10 @@ private fun PresetExportCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -515,28 +540,28 @@ private fun PresetExportCard(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onExportFile) {
+                    IconButton(onClick = onExportFile, modifier = Modifier.squishable(scaleDown = 0.88f)) {
                         Icon(
                             Icons.Default.FileDownload, 
                             contentDescription = "Export to file",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
-                    IconButton(onClick = onCopyClipboard) {
+                    IconButton(onClick = onCopyClipboard, modifier = Modifier.squishable(scaleDown = 0.88f)) {
                         Icon(
                             Icons.Default.ContentCopy, 
                             contentDescription = "Copy to clipboard",
                             tint = MaterialTheme.colorScheme.secondary
                         )
                     }
-                    IconButton(onClick = onShare) {
+                    IconButton(onClick = onShare, modifier = Modifier.squishable(scaleDown = 0.88f)) {
                         Icon(
                             Icons.Default.Share, 
                             contentDescription = "Share",
                             tint = MaterialTheme.colorScheme.tertiary
                         )
                     }
-                    IconButton(onClick = onDelete) {
+                    IconButton(onClick = onDelete, modifier = Modifier.squishable(scaleDown = 0.88f)) {
                         Icon(
                             Icons.Default.Delete, 
                             contentDescription = "Delete",

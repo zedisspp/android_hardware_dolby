@@ -5,7 +5,6 @@
 -->
 <resources>
 
-    <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_enable">Gunakan Dolby Atmos</string>
     <string name="dolby_profile_title">Pilih profil</string>
@@ -20,6 +19,9 @@
     <string name="dolby_on_with_profile">Aktif (%1$s)</string>
     <string name="dolby_category_settings">Penyetelan audio</string>
     <string name="dolby_category_adv_settings">Setelan lanjutan</string>
+    <string name="dolby_category_volume">Volume</string>
+    <string name="dolby_category_surround">Surround</string>
+    <string name="dolby_category_dialogue">Dialog</string>
     <string name="dolby_adv_settings_footer">Pilih profil lain untuk menampilkan setelan lanjutan.</string>
     <string name="dolby_bass_enhancer">Peningkat bass</string>
     <string name="dolby_bass_level">Tingkat bass</string>
@@ -48,7 +50,6 @@
     <string name="dolby_notification_listener_label">Layanan Dolby Atmos</string>
     <string name="loading">Memuat...</string>
 
-    <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Dinamis</string>
     <string name="dolby_profile_video">Film/Video</string>
     <string name="dolby_profile_music">Musik</string>
@@ -57,7 +58,6 @@
     <string name="dolby_profile_casual">Santai</string>
     <string name="dolby_profile_mood">Suasana</string>
 
-    <!-- Dolby equalizer presets -->
     <string name="dolby_preset_default">Datar (nonaktif)</string>
     <string name="dolby_preset_rock">Rock</string>
     <string name="dolby_preset_jazz">Jazz</string>
@@ -84,7 +84,6 @@
     <string name="advanced">Lanjutan</string>
     <string name="home">Beranda</string>
 
-    <!-- Dolby equalizer UI -->
     <string name="dolby_geq_slider_label_gain">Gain</string>
     <string name="dolby_geq_preset">Preset</string>
     <string name="dolby_geq_preset_name">Nama preset</string>
@@ -102,13 +101,11 @@
     <string name="band_configuration">Konfigurasi band</string>
     <string name="choose_equalizer_precision">Pilih presisi equalizer: semakin banyak band, semakin detail kontrol</string>
 
-    <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Equalizer cerdas</string>
     <string name="dolby_balanced">Seimbang</string>
     <string name="dolby_warm">Hangat</string>
     <string name="dolby_detailed">Detail</string>
 
-    <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Profil Audio Per Aplikasi</string>
     <string name="app_profiles_desc">Tetapkan profil audio berbeda untuk setiap aplikasi sesuai jenis konten</string>
     <string name="app_profiles_search_hint">Cari aplikasi...</string>
@@ -131,7 +128,6 @@
     <string name="app_profiles_auto_switch">Ganti profil otomatis</string>
     <string name="app_profiles_show_toasts">Tampilkan notifikasi toast</string>
 
-    <!-- Preset Import/Export -->
     <string name="preset_import_export">Impor/Ekspor Preset</string>
     <string name="preset_export_single">Ekspor Preset</string>
     <string name="preset_import_single">Impor Preset</string>
@@ -145,7 +141,6 @@
     <string name="preset_export_failed">Ekspor gagal</string>
     <string name="preset_import_failed">Impor gagal</string>
 
-    <!-- Notification Access -->
     <string name="notification_access_required">Akses notifikasi diperlukan</string>
     <string name="notification_access_required_desc">Aktifkan akses notifikasi agar Dolby Atmos tetap berjalan di latar belakang dan dapat mengganti profil secara otomatis.</string>
     <string name="enable_notification_access">Aktifkan akses notifikasi</string>
@@ -154,7 +149,6 @@
     <string name="open_settings">Buka setelan</string>
     <string name="cancel">Batal</string>
 
-    <!--import export -->
     <string name="import_export_presets">Impor/Ekspor Preset</string>
     <string name="import_presets">Impor Preset</string>
     <string name="import_presets_description">Impor preset dari berkas atau papan klip</string>
@@ -167,8 +161,13 @@
     <string name="batch_export_description">Ekspor semua %1$s preset kustom ke satu berkas?</string>
     <string name="export_all">Ekspor semua</string>
 
-    <!-- Dolby mid enhancer -->
     <string name="dolby_mid_enhancer">Peningkat mid</string>
     <string name="dolby_mid_level">Tingkat mid</string>
     <string name="dolby_mid_enhancer_summary">Meningkatkan frekuensi menengah untuk vokal dan instrumen yang lebih jernih</string>
+    <string name="credits_title">Kredit &amp; Kontributor</string>
+    <string name="credits_fork_base">Basis fork</string>
+    <string name="credits_interface">Antarmuka didesain ulang</string>
+    <string name="credits_open">Buka</string>
+    <string name="credits_view_github">Lihat di GitHub</string>
+    <string name="credits_main">Kontributor utama</string>
 </resources>

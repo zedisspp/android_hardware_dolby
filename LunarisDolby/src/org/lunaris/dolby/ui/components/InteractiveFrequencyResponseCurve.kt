@@ -7,7 +7,6 @@ package org.lunaris.dolby.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,11 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.lunaris.dolby.domain.models.BandGain
@@ -43,24 +43,14 @@ fun InteractiveFrequencyResponseCurve(
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
-    val errorColor = MaterialTheme.colorScheme.error
+    val errorContainerColor = MaterialTheme.colorScheme.errorContainer
     val surfaceContainerHighest = MaterialTheme.colorScheme.surfaceContainerHighest
     
-    val backgroundColor = if (isActive) {
-        primaryContainerColor.copy(alpha = 0.4f)
-    } else {
-        surfaceContainerHighest.copy(alpha = 0.3f)
+    val backgroundColor = when {
+        isActive -> primaryContainerColor.copy(alpha = 0.35f)
+        !isEditable -> errorContainerColor.copy(alpha = 0.35f)
+        else -> surfaceContainerHighest.copy(alpha = 0.3f)
     }
-    
-    val borderColor = if (isActive) {
-        primaryColor
-    } else if (!isEditable) {
-        errorColor.copy(alpha = 0.5f)
-    } else {
-        Color.Transparent
-    }
-    
-    val borderWidth = if (isActive) 2.dp else if (!isEditable) 1.dp else 0.dp
     
     var draggedIndex by remember { mutableStateOf<Int?>(null) }
     var controlPoints by remember { mutableStateOf(bandGains.map { it.gain }) }
@@ -77,25 +67,21 @@ fun InteractiveFrequencyResponseCurve(
                 .fillMaxSize()
                 .clip(MaterialTheme.shapes.large)
                 .background(backgroundColor)
-                .border(
-                    width = borderWidth,
-                    color = borderColor,
-                    shape = MaterialTheme.shapes.large
-                )
                 .pointerInput(isEditable) {
                     if (isEditable) {
                         detectDragGestures(
                             onDragStart = { offset ->
                                 val width = size.width
                                 val height = size.height
-                                val stepX = width / (bandGains.size - 1).toFloat()
+                                val padX = 20.dp.toPx()
+                                val stepX = if (bandGains.size > 1) (width - padX * 2) / (bandGains.size - 1).toFloat() else 0f
                                 
                                 var closestIndex = -1
                                 var closestDistance = Float.MAX_VALUE
                                 
                                 bandGains.forEachIndexed { index, _ ->
-                                    val x = index * stepX
-                                    val normalizedGain = (controlPoints[index] / 150f).coerceIn(-1f, 1f)
+                                    val x = padX + index * stepX
+                                    val normalizedGain = ((controlPoints.getOrNull(index) ?: 0) / 150f).coerceIn(-1f, 1f)
                                     val y = height / 2 - (normalizedGain * height / 2 * 0.85f)
                                     
                                     val distance = kotlin.math.sqrt(
@@ -179,9 +165,10 @@ fun InteractiveFrequencyResponseCurve(
                 )
             }
             
-            val stepX = width / (bandGains.size - 1)
+            val padX = 20.dp.toPx()
+            val stepX = if (bandGains.size > 1) (width - padX * 2) / (bandGains.size - 1) else 0f
             bandGains.forEachIndexed { index, _ ->
-                val x = index * stepX
+                val x = padX + index * stepX
                 drawLine(
                     color = gridVerticalColor,
                     start = Offset(x, 0f),
@@ -194,14 +181,14 @@ fun InteractiveFrequencyResponseCurve(
                 val path = Path()
                 
                 controlPoints.forEachIndexed { index, gain ->
-                    val x = index * stepX
+                    val x = padX + index * stepX
                     val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * centerY * 0.85f)
                     
                     if (index == 0) {
                         path.moveTo(x, y)
                     } else {
-                        val prevX = (index - 1) * stepX
+                        val prevX = padX + (index - 1) * stepX
                         val prevGain = controlPoints[index - 1]
                         val prevNormalizedGain = (prevGain / 150f).coerceIn(-1f, 1f)
                         val prevY = centerY - (prevNormalizedGain * centerY * 0.85f)
@@ -223,8 +210,8 @@ fun InteractiveFrequencyResponseCurve(
                 
                 val fillPath = Path().apply {
                     addPath(path)
-                    lineTo(width, height)
-                    lineTo(0f, height)
+                    lineTo(width - padX, height)
+                    lineTo(padX, height)
                     close()
                 }
                 
@@ -246,7 +233,7 @@ fun InteractiveFrequencyResponseCurve(
                 )
                 
                 controlPoints.forEachIndexed { index, gain ->
-                    val x = index * stepX
+                    val x = padX + index * stepX
                     val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * centerY * 0.85f)
                     
@@ -262,7 +249,7 @@ fun InteractiveFrequencyResponseCurve(
                     }
                     
                     drawCircle(
-                        color = Color.White,
+                        color = surfaceColor,
                         radius = pointRadius,
                         center = Offset(x, y)
                     )
@@ -297,7 +284,11 @@ fun InteractiveFrequencyResponseCurve(
                         onSurfaceColor.copy(alpha = 0.7f)
                     },
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

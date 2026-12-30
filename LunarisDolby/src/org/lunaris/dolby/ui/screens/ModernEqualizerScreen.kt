@@ -7,7 +7,6 @@ package org.lunaris.dolby.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -78,21 +77,42 @@ fun ModernEqualizerScreen(
                     ) 
                 },
                 actions = {
-                    IconButton(onClick = { showSaveDialog = true }) {
+                    FilledTonalIconButton(
+                        onClick = { showSaveDialog = true },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.Save, 
                             contentDescription = "Save",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    IconButton(onClick = { showResetDialog = true }) {
+                    FilledTonalIconButton(
+                        onClick = { showResetDialog = true },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.RestartAlt, 
                             contentDescription = "Reset",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    IconButton(onClick = { navController.navigate("import_export") }) {
+                    FilledTonalIconButton(
+                        onClick = { navController.navigate("import_export") },
+                        modifier = Modifier.squishable(scaleDown = 0.9f),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
                         Icon(
                             Icons.Default.ImportExport, 
                             contentDescription = "Import/Export",
@@ -102,7 +122,14 @@ fun ModernEqualizerScreen(
                     if (uiState is EqualizerUiState.Success) {
                         val state = uiState as EqualizerUiState.Success
                         if (state.currentPreset.isUserDefined) {
-                            IconButton(onClick = { showDeleteDialog = true }) {
+                            FilledTonalIconButton(
+                            onClick = { showDeleteDialog = true },
+                            modifier = Modifier.squishable(scaleDown = 0.9f),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        ) {
                                 Icon(
                                     Icons.Default.Delete, 
                                     contentDescription = "Delete",
@@ -113,11 +140,14 @@ fun ModernEqualizerScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainer
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
@@ -176,7 +206,7 @@ fun ModernEqualizerScreen(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
                             )
                         )
                     )
@@ -212,11 +242,7 @@ fun ModernEqualizerScreen(
     if (showSaveDialog) {
         SavePresetDialog(
             onSave = { name ->
-                val error = viewModel.savePreset(name)
-                if (error == null) {
-                    showSaveDialog = false
-                }
-                error
+                viewModel.savePreset(name)
             },
             onDismiss = { showSaveDialog = false }
         )
@@ -232,7 +258,8 @@ fun ModernEqualizerScreen(
                 viewModel.deletePreset(state.currentPreset)
                 showDeleteDialog = false
             },
-            onDismiss = { showDeleteDialog = false }
+            onDismiss = { showDeleteDialog = false },
+            destructive = true
         )
     }
 
@@ -268,15 +295,17 @@ private fun ModernEqualizerContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceBright
-            )
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             ModernPresetSelector(
                 presets = state.presets,
@@ -295,8 +324,10 @@ private fun ModernEqualizerContent(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                )
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -334,8 +365,10 @@ private fun ModernEqualizerContent(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceBright
-            )
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -407,7 +440,7 @@ private fun ModernEqualizerContent(
             }
         }
         
-        Spacer(modifier = Modifier.height(70.dp))
+        Spacer(modifier = Modifier.height(112.dp))
     }
 }
 
@@ -424,8 +457,10 @@ private fun CurveViewContent(
             .height(380.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -500,8 +535,10 @@ private fun SlidersViewContent(
                 .height(180.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceBright
-            )
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -544,8 +581,10 @@ private fun SlidersViewContent(
                 .height(380.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceBright
-            )
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -636,28 +675,30 @@ private fun ViewModeTile(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
+    val corner by animateDpAsState(
+        targetValue = if (isSelected) 99.dp else 16.dp,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+        label = "tile_corner"
+    )
     Surface(
         onClick = {
             scope.launch {
-                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
+                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
             }
             onClick()
         },
         modifier = modifier
             .height(72.dp)
-            .squishable(enabled = true, scaleDown = 0.93f),
+            .squishable(enabled = true, scaleDown = 0.96f),
         color = if (isSelected)
             MaterialTheme.colorScheme.primaryContainer
         else
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = if (isSelected)
-            MaterialTheme.shapes.extraLarge
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (isSelected)
+            MaterialTheme.colorScheme.onPrimaryContainer
         else
-            MaterialTheme.shapes.large,
-        border = if (isSelected)
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        else null
+            MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(corner)
     ) {
         Row(
             modifier = Modifier
@@ -669,9 +710,9 @@ private fun ViewModeTile(
             Surface(
                 modifier = Modifier.size(40.dp),
                 shape = if (isSelected)
-                    MaterialTheme.shapes.extraLarge
+                    RoundedCornerShape(99.dp)
                 else
-                    MaterialTheme.shapes.medium,
+                    RoundedCornerShape(14.dp),
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary
                 else
@@ -711,15 +752,14 @@ private fun BandModeSelector(
     onModeChange: (BandMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = rememberHapticFeedback()
-    val scope = rememberCoroutineScope()
-    
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -756,12 +796,7 @@ private fun BandModeSelector(
                     BandModeTile(
                         mode = mode,
                         isSelected = currentMode == mode,
-                        onClick = {
-                            scope.launch {
-                                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.DOUBLE_CLICK)
-                            }
-                            onModeChange(mode)
-                        },
+                        onClick = { onModeChange(mode) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -779,28 +814,30 @@ private fun BandModeTile(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    
+    val corner by animateDpAsState(
+        targetValue = if (isSelected) 99.dp else 16.dp,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+        label = "tile_corner"
+    )
     Surface(
         onClick = {
             scope.launch {
-                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
+                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
             }
             onClick()
         },
         modifier = modifier
             .height(80.dp)
-            .squishable(enabled = true, scaleDown = 0.93f),
+            .squishable(enabled = true, scaleDown = 0.96f),
         color = if (isSelected)
             MaterialTheme.colorScheme.primaryContainer
         else
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = if (isSelected)
-            MaterialTheme.shapes.extraLarge
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (isSelected)
+            MaterialTheme.colorScheme.onPrimaryContainer
         else
-            MaterialTheme.shapes.large,
-        border = if (isSelected)
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        else null
+            MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(corner)
     ) {
         Column(
             modifier = Modifier
@@ -812,9 +849,9 @@ private fun BandModeTile(
             Surface(
                 modifier = Modifier.size(32.dp),
                 shape = if (isSelected)
-                    MaterialTheme.shapes.extraLarge
+                    RoundedCornerShape(99.dp)
                 else
-                    MaterialTheme.shapes.small,
+                    RoundedCornerShape(12.dp),
                 color = if (isSelected)
                     MaterialTheme.colorScheme.primary
                 else
@@ -881,86 +918,74 @@ fun ModernPresetSelector(
             )
         }
         
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { 
+        Surface(
+            onClick = {
                 scope.launch {
                     haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
                 }
-                expanded = it 
-            }
+                expanded = true
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .squishable(scaleDown = 0.98f),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ) {
-            Surface(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .menuAnchor(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        if (currentPreset.isUserDefined) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                        }
-                        Text(
-                            text = currentPreset.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface
+                    if (currentPreset.isUserDefined) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                     }
-                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                    Text(
+                        text = currentPreset.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                presets.forEach { preset ->
-                    DropdownMenuItem(
-                        text = { 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    preset.name,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                if (preset.isUserDefined) {
-                                    Icon(
-                                        imageVector = Icons.Default.Person,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        },
+        }
+    }
+
+    if (expanded) {
+        ModernBottomSheet(onDismiss = { expanded = false }) { dismiss ->
+            ModernSheetHeader(
+                title = stringResource(R.string.dolby_geq_preset),
+                icon = Icons.Default.LibraryMusic
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            ModernSheetOptions {
+                items(presets.size) { index ->
+                    val preset = presets[index]
+                    ModernSheetOption(
+                        title = preset.name,
+                        selected = preset.name == currentPreset.name &&
+                            preset.bandMode == currentPreset.bandMode,
                         onClick = {
-                            scope.launch {
-                                haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                            }
-                            onPresetSelected(preset)
-                            expanded = false
-                        }
+                            dismiss { onPresetSelected(preset) }
+                        },
+                        leadingIcon = if (preset.isUserDefined) Icons.Default.Person else null
                     )
                 }
             }
@@ -1153,91 +1178,66 @@ private fun SavePresetDialog(
     var presetName by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Default.Save,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
-        title = { 
-            Text(
-                stringResource(R.string.dolby_geq_new_preset),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            ) 
-        },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = presetName,
-                    onValueChange = { 
-                        presetName = it
-                        errorMessage = null
-                    },
-                    label = { 
-                        Text(
-                            stringResource(R.string.dolby_geq_preset_name),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        ) 
-                    },
-                    isError = errorMessage != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        errorBorderColor = MaterialTheme.colorScheme.error,
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
-                    )
-                )
-                if (errorMessage != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = errorMessage!!,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val error = onSave(presetName)
-                    if (error != null) {
-                        errorMessage = error
-                    }
-                },
-                shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            ) {
-                Text(stringResource(android.R.string.ok))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = MaterialTheme.shapes.medium
-            ) {
+    ModernBottomSheet(
+        onDismiss = onDismiss,
+        imePadding = true
+    ) { dismiss ->
+        ModernSheetHeader(
+            title = stringResource(R.string.dolby_geq_new_preset),
+            icon = Icons.Default.Save
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        TextField(
+            value = presetName,
+            onValueChange = {
+                presetName = it
+                errorMessage = null
+            },
+            label = {
                 Text(
-                    stringResource(android.R.string.cancel),
+                    stringResource(R.string.dolby_geq_preset_name),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        },
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+            },
+            isError = errorMessage != null,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                errorContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                errorIndicatorColor = Color.Transparent,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                errorTextColor = MaterialTheme.colorScheme.onSurface,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                errorCursorColor = MaterialTheme.colorScheme.error
+            )
+        )
+        if (errorMessage != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = errorMessage!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        ModernSheetActions(
+            confirmText = stringResource(android.R.string.ok),
+            onConfirm = {
+                val error = onSave(presetName)
+                if (error != null) {
+                    errorMessage = error
+                } else {
+                    dismiss {}
+                }
+            },
+            dismissText = stringResource(android.R.string.cancel),
+            onDismiss = { dismiss {} }
+        )
+    }
 }

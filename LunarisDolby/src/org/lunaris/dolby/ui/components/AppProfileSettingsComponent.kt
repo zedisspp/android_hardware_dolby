@@ -21,9 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.lunaris.dolby.R
+import kotlinx.coroutines.launch
 import org.lunaris.dolby.service.AppProfileMonitorService
+import org.lunaris.dolby.utils.HapticFeedbackHelper
+import org.lunaris.dolby.utils.rememberHapticFeedback
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -43,13 +47,17 @@ fun AppProfileSettingsCard(
         mutableStateOf(prefs.getBoolean("app_profile_headphone_only", false))
     }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    val haptic = rememberHapticFeedback()
+    val scope = rememberCoroutineScope()
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceBright
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -77,7 +85,10 @@ fun AppProfileSettingsCard(
                     text = stringResource(R.string.app_profiles_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
             }
             
@@ -245,9 +256,17 @@ fun AppProfileSettingsCard(
             Spacer(modifier = Modifier.height(12.dp))
             
             Button(
-                onClick = onManageClick,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
+                onClick = {
+                    scope.launch {
+                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TICK)
+                    }
+                    onManageClick()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .squishable(scaleDown = 0.97f),
+                shape = MaterialTheme.shapes.large,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -259,58 +278,27 @@ fun AppProfileSettingsCard(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.app_profiles_manage))
+                Text(
+                    text = stringResource(R.string.app_profiles_manage),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
             }
         }
     }
     
     if (showPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showPermissionDialog = false },
-            icon = {
-                Icon(
-                    Icons.Default.Security,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+        ModernConfirmDialog(
+            title = stringResource(R.string.app_profiles_permission_required),
+            message = stringResource(R.string.app_profiles_permission_required_details),
+            icon = Icons.Default.Security,
+            onConfirm = {
+                val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                context.startActivity(intent)
+                showPermissionDialog = false
             },
-            title = { 
-                Text(
-                    stringResource(R.string.app_profiles_permission_required),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                ) 
-            },
-            text = {
-                Text(
-                    stringResource(R.string.app_profiles_permission_required_details),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-                        context.startActivity(intent)
-                        showPermissionDialog = false
-                    },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.app_profiles_grant_permission))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showPermissionDialog = false },
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            shape = MaterialTheme.shapes.extraLarge
+            onDismiss = { showPermissionDialog = false },
+            confirmText = stringResource(R.string.app_profiles_grant_permission),
+            dismissText = stringResource(R.string.cancel)
         )
     }
 }
